@@ -14,10 +14,10 @@
 importScripts("https://storage.googleapis.com/workbox-cdn/releases/4.3.1/workbox-sw.js");
 
 importScripts(
-  "precache-manifest.9c9ab3802eb763c2d72fc61bca9cb5b8.js"
+  "precache-manifest.072735a019ca732ba4a7b48d7ff44561.js"
 );
 
-workbox.core.setCacheNameDetails({prefix: "unlock-music"});
+workbox.core.setCacheNameDetails({prefix: "unlockmc"});
 
 workbox.core.skipWaiting();
 
