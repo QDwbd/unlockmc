@@ -3,6 +3,25 @@
 @import "gaps";
 @import "element-ui-overwrite";
 
+// 流动渐变：background-position 缓慢移动
+@keyframes gradient-flow {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+// 极光柔光：缓慢漂移 + 呼吸（只用 transform / opacity，性能开销小）
+@keyframes aurora-drift-blue {
+  0%   { transform: translate3d(0, 0, 0) scale(1);     opacity: 0.5; }
+  50%  { transform: translate3d(6vw, 4vh, 0) scale(1.15); opacity: 0.65; }
+  100% { transform: translate3d(-3vw, 8vh, 0) scale(1.05); opacity: 0.5; }
+}
+@keyframes aurora-drift-amber {
+  0%   { transform: translate3d(0, 0, 0) scale(1.05);  opacity: 0.45; }
+  50%  { transform: translate3d(-5vw, -5vh, 0) scale(1.2); opacity: 0.6; }
+  100% { transform: translate3d(4vw, -2vh, 0) scale(1); opacity: 0.45; }
+}
+
 // MAIN CONTENT
 body{
   margin: 0;
@@ -13,26 +32,86 @@ body{
   font-size: $fz-main;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  color: $text-warm;
+  background:
+    radial-gradient(ellipse 60% 45% at 80% 110%, $aurora-violet 0%, transparent 65%),
+    linear-gradient(160deg, $aurora-base-top 0%, $aurora-base-mid 55%, $aurora-base-bottom 100%);
+  background-attachment: fixed;
+}
+
+// 两团极光柔光：冷蓝左上，暖琥珀右下，缓慢漂移
+body::before,
+body::after{
+  content: "";
+  position: fixed;
+  z-index: 0;
+  width: 62vmax;
+  height: 62vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(70px);
+  will-change: transform, opacity;
+}
+body::before{
+  top: -22%;
+  left: -16%;
+  background: radial-gradient(circle, $aurora-blue 0%, transparent 65%);
+  animation: aurora-drift-blue 30s ease-in-out infinite alternate;
+}
+body::after{
+  bottom: -28%;
+  right: -12%;
+  background: radial-gradient(circle, $aurora-amber 0%, transparent 65%);
+  animation: aurora-drift-amber 36s ease-in-out infinite alternate;
 }
 
 #app {
+  position: relative;
+  z-index: 1;
   text-align: center;
   color: $text-main;
   padding: 30px;
+  max-width: 980px;
+  margin: 0 auto;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+// 玻璃面板
+.glass-panel{
+  background: $glass-bg;
+  border: 1px solid $glass-border;
+  border-radius: $glass-radius;
+  box-shadow: $glass-shadow;
+  @include backdrop-filter(blur($glass-blur) saturate(1.4));
 }
 
 // 音频文件操作
 #app-control {
   margin-top: 20px;
+  @extend .glass-panel;
+  padding: 20px 24px;
+  text-align: left;
+  .el-row{
+    margin-bottom: 4px;
+  }
 }
 
 // 音频播放
 audio{
   margin-top: 20px;
+  width: 100%;
+  border-radius: 14px;
+  outline: none;
 }
 
 .table-content{
   margin-top: 20px;
+  .el-table{
+    border-radius: $glass-radius;
+    overflow: hidden;
+  }
 }
 
 // 编辑歌曲信息
@@ -51,8 +130,9 @@ audio{
   }
   .el-image{
     padding: 5px;
-    @include border-radius(5px);
-    border: 1px solid $color-border-el;
+    @include border-radius(16px);
+    border: 1px solid $glass-border;
+    background: $glass-bg-soft;
     width: 150px;
     height: 150px;
   }
@@ -66,6 +146,7 @@ audio{
     width: 80px;
     text-align: right;
     flex-shrink: 0;
+    color: $text-warm;
   }
   .value{
     padding: 5px 0;
@@ -75,6 +156,7 @@ audio{
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    color: $text-warm;
   }
   .input{
     margin-left: 10px;
@@ -84,8 +166,14 @@ audio{
       line-height: 20px;
       @include border-radius(0);
       border: none;
-      border-bottom: 1px solid $color-border-el;
+      border-bottom: 1px solid $glass-border-strong;
       padding: 5px 5px;
+      background: transparent;
+      color: $text-warm;
+      &:focus{
+        outline: none;
+        border-bottom-color: $accent-from;
+      }
     }
   }
   i{
@@ -101,6 +189,7 @@ audio{
   margin-top: 20px;
   color: $text-comment;
   font-size: $fz-mini-content;
+  text-shadow: 0 1px 10px rgba(8, 6, 28, 0.5);
   a{
     color: inherit;
   }
@@ -111,16 +200,50 @@ audio{
   margin-top: 40px;
   text-align: center;
   color: $text-copyright;
-  line-height: 1.3;
+  line-height: 1.6;
   font-size: $fz-mini-content;
+  text-shadow: 0 1px 10px rgba(8, 6, 28, 0.5);
   a {
     padding-left: 0.2rem;
     padding-right: 0.2rem;
-    color: darken($text-copyright, 10%);
+    color: $text-muted;
     &:hover{
       color: $color-link;
     }
   }
+  // 品牌名：流动渐变字
+  > div:first-child a:first-child{
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    background: $accent-gradient-soft;
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: gradient-flow 8s linear infinite;
+  }
 }
 
-@import "dark-mode"; // dark-mode 放在 normal 后面，以获得更高优先级
+// 减弱动效：系统要求时停掉全部动画
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after{
+    animation: none !important;
+  }
+  #app-footer > div:first-child a:first-child,
+  .el-button--primary,
+  .el-progress-bar__inner,
+  .el-upload__text em{
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after{
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@import "dark-mode"; // dark-mode 与玻璃主题统一，不再覆盖底色

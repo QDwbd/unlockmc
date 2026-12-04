@@ -15,9 +15,10 @@
         top: 50%;
         z-index: 1010;
         margin: -75px 0 0 -75px;
-        border: 16px solid #f3f3f3;
+        border: 16px solid rgba(255, 255, 255, 0.12);
         border-radius: 50%;
-        border-top: 16px solid #1db1ff;
+        border-top: 16px solid #3a87fe;
+        border-right: 16px solid rgba(255, 122, 69, 0.65);
         width: 120px;
         height: 120px;
         animation: spin 2s linear infinite;
@@ -40,18 +41,18 @@
         right: 0;
         top: 0;
         z-index: 1009;
-        background-color: rgba(242, 246, 252, 0.88);
+        color: #f5f1ea;
+        background: linear-gradient(160deg, #1b1740 0%, #14122e 55%, #241a33 100%);
       }
-      @media (prefers-color-scheme: dark) {
-        #loader-mask {
-          color: #fff;
-          background-color: rgba(0, 0, 0, 0.85);
-        }
-        #loader-mask a {
-          color: #ddd;
-        }
-        #loader-mask a:hover {
-          color: #1db1ff;
+      #loader-mask a {
+        color: #8fb8ff;
+      }
+      #loader-mask a:hover {
+        color: #ffb86b;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader {
+          animation: none;
         }
       }
       #loader-source {

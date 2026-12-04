@@ -3,30 +3,63 @@ $blue      : #409EFF;
 $red       : #F56C6C;
 $green     : #85ce61;
 
-// TEXT COLOR
-$text-main      : #2C3E50;
-$text-copyright : #777;
-$text-comment   : #999;
-$color-link     : $blue;
+// TEXT COLOR（暖白字，配深色玻璃底）
+$text-main      : #F5F1EA;
+$text-copyright : rgba(245, 241, 234, 0.55);
+$text-comment   : rgba(245, 241, 234, 0.6);
+$color-link     : #8FB8FF;
 
 // FONT SIZE
 $fz-main: 14px;
 $fz-mini-title: 13px;
 $fz-mini-content: 12px;
 
-// DARK MODE
-$dark-border                : lighten(black, 25%);
-$dark-border-highlight      : lighten(black, 55%);
-$dark-bg                    : lighten(black, 10%);
-$dark-text-main             : lighten(black, 90%);
-$dark-text-info             : lighten(black, 60%);
-$dark-uploader-bg           : lighten(black, 13%);
-$dark-dialog-bg             : lighten(black, 15%);
-$dark-uploader-bg-highlight : lighten(black, 18%);
-$dark-btn-bg                : lighten(black, 20%);
-$dark-btn-bg-highlight      : lighten(black, 30%);
-$dark-bg-th                 : lighten(black, 18%);
-$dark-bg-td                 : lighten(black, 13%);
+// GLASS THEME — 全站玻璃风
+$glass-bg               : rgba(255, 255, 255, 0.08);
+$glass-bg-strong        : rgba(255, 255, 255, 0.13);
+$glass-bg-soft          : rgba(255, 255, 255, 0.05);
+$glass-border           : rgba(255, 255, 255, 0.18);
+$glass-border-strong    : rgba(255, 255, 255, 0.32);
+$glass-blur             : 20px;
+$glass-radius           : 20px;
+$glass-radius-sm        : 12px;
+$glass-shadow           : 0 8px 32px rgba(8, 6, 28, 0.35);
+$glass-shadow-warm      : 0 8px 32px rgba(255, 122, 69, 0.22), 0 8px 32px rgba(8, 6, 28, 0.3);
+
+// 底色与极光
+$aurora-base-top        : #1B1740;
+$aurora-base-mid        : #14122E;
+$aurora-base-bottom     : #241A33;
+$aurora-blue            : rgba(58, 135, 254, 0.55);
+$aurora-amber           : rgba(255, 150, 80, 0.5);
+$aurora-violet          : rgba(122, 92, 255, 0.4);
+
+// 渐变点缀：蓝到暖橙（流动渐变用 200% 底 + background-position 动画）
+$accent-from            : #3A87FE;
+$accent-mid             : #7A5CFF;
+$accent-to              : #FF7A45;
+$accent-warm            : #FFB86B;
+$accent-gradient        : linear-gradient(120deg, $accent-from, $accent-mid, $accent-to, $accent-warm);
+$accent-gradient-soft   : linear-gradient(90deg, #7FB2FF, $accent-warm, $accent-to, #7FB2FF);
+
+// 暖白文字
+$text-warm              : #F5F1EA;
+$text-muted             : rgba(245, 241, 234, 0.65);
+$text-faint             : rgba(245, 241, 234, 0.45);
+
+// DARK MODE（与玻璃主题统一为深色底，旧变量名保留以免他处引用断掉）
+$dark-border                : $glass-border;
+$dark-border-highlight      : $glass-border-strong;
+$dark-bg                    : $aurora-base-mid;
+$dark-text-main             : $text-warm;
+$dark-text-info             : $text-muted;
+$dark-uploader-bg           : $glass-bg;
+$dark-dialog-bg             : rgba(38, 34, 72, 0.55);
+$dark-uploader-bg-highlight : $glass-bg-strong;
+$dark-btn-bg                : $glass-bg;
+$dark-btn-bg-highlight      : $glass-bg-strong;
+$dark-bg-th                 : rgba(255, 255, 255, 0.1);
+$dark-bg-td                 : rgba(255, 255, 255, 0.05);
 $dark-color-link            : $green;
 
 $dark-blue      : darken(desaturate($blue, 40%), 30%);

@@ -1,25 +1,43 @@
-$color-checkbox: $blue;
-$color-border-el: #DCDFE6;
+// Element UI 玻璃风覆盖 — 全站统一深色玻璃主题，不再分亮/暗两套
+$color-checkbox: #8FB8FF;
+$color-border-el: $glass-border;
 
-$btn-radius: 6px;
+$btn-radius: 12px;
 
 /* FORM */
 // checkbox
+.el-checkbox{
+  color: $text-warm;
+  .el-checkbox__label{
+    color: $text-warm;
+  }
+}
 .el-checkbox.is-bordered{
-  @include border-radius($btn-radius) ;
+  @include border-radius($btn-radius);
+  border-color: $glass-border;
+  background: $glass-bg;
+  color: $text-warm;
+  @include backdrop-filter(blur(12px));
   &:hover{
-    border-color: $color-checkbox;
+    border-color: $glass-border-strong;
+    background: $glass-bg-strong;
     .el-checkbox__label{
-      color: $color-checkbox;
+      color: $text-warm;
     }
   }
   .el-checkbox__input.is-focus{
     .el-checkbox__inner{
-      border-color: $color-border-el;
+      border-color: $glass-border-strong;
     }
   }
+  .el-checkbox__inner{
+    background: $glass-bg-strong;
+    border-color: $glass-border-strong;
+  }
   &.is-checked{
-    background-color: $color-checkbox;
+    background: $accent-gradient;
+    background-size: 200% auto;
+    border-color: transparent;
     .el-checkbox__label{
       color: white;
     }
@@ -27,32 +45,310 @@ $btn-radius: 6px;
       border-color: white;
       background-color: white;
       &:after{
-        border-color: $color-checkbox;
+        border-color: $accent-from;
       }
     }
   }
 }
 
+// radio
+.el-radio{
+  &__label{
+    color: $text-warm;
+  }
+  &__input{
+    .el-radio__inner{
+      border-color: $glass-border-strong;
+      background: $glass-bg-strong;
+    }
+  }
+  &.is-checked{
+    .el-radio__inner{
+      border-color: $accent-from;
+      background: $accent-gradient;
+      background-size: 200% auto;
+    }
+    .el-radio__label{
+      font-weight: bold;
+      color: $text-warm;
+    }
+  }
+}
+
+// switch
+.el-switch__core{
+  background: rgba(255, 255, 255, 0.22);
+  border-color: $glass-border;
+}
+.el-switch.is-checked .el-switch__core{
+  border-color: transparent;
+  background: $accent-gradient;
+  background-size: 200% auto;
+}
+
 // el-button
 .el-button{
-  @include border-radius($btn-radius) ;
+  @include border-radius($btn-radius);
+  background: $glass-bg;
+  border-color: $glass-border;
+  color: $text-warm;
+  @include backdrop-filter(blur(12px));
+  &:hover,
+  &:focus{
+    background: $glass-bg-strong;
+    border-color: $glass-border-strong;
+    color: $text-warm;
+  }
+  &:active{
+    transform: translateY(2px);
+  }
+  &--primary{
+    background: $accent-gradient;
+    background-size: 200% auto;
+    border-color: transparent;
+    color: white;
+    box-shadow: $glass-shadow-warm;
+    animation: gradient-flow 8s ease infinite;
+    &:hover,
+    &:focus{
+      background: $accent-gradient;
+      background-size: 200% auto;
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 10px 36px rgba(255, 122, 69, 0.35), 0 8px 32px rgba(8, 6, 28, 0.3);
+    }
+  }
+  &--success{
+    &.is-plain{
+      background: $glass-bg;
+      border-color: $glass-border;
+      color: $text-warm;
+      &:hover{
+        background: rgba(133, 206, 97, 0.25);
+        border-color: $green;
+        color: white;
+      }
+    }
+    &.is-circle{
+      background: rgba(133, 206, 97, 0.25);
+      border-color: transparent;
+      color: white;
+      &:hover{
+        background: $green;
+        color: white;
+      }
+    }
+  }
+  &--danger{
+    &.is-plain{
+      background: $glass-bg;
+      border-color: $glass-border;
+      color: $text-warm;
+      &:hover{
+        background: rgba(245, 108, 108, 0.25);
+        border-color: $red;
+        color: white;
+      }
+    }
+    &.is-circle{
+      background: rgba(245, 108, 108, 0.25);
+      border-color: transparent;
+      color: white;
+      &:hover{
+        background: $red;
+        color: white;
+      }
+    }
+  }
+  &--default.is-circle{
+    background: $glass-bg;
+    border-color: $glass-border;
+    color: $text-warm;
+    &:hover{
+      background: $glass-bg-strong;
+      border-color: $glass-border-strong;
+      color: $text-warm;
+    }
+  }
 }
 
 // upload
 .el-upload-dragger{
+  background: $glass-bg;
+  border: 1.5px dashed rgba(255, 255, 255, 0.35);
+  @include border-radius($glass-radius);
+  @include backdrop-filter(blur(18px) saturate(1.4));
+  .el-icon-upload{
+    color: #8FB8FF;
+  }
+  .el-upload__text{
+    color: $text-warm;
+    em{
+      background: $accent-gradient-soft;
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation: gradient-flow 8s linear infinite;
+      font-style: normal;
+      font-weight: 600;
+    }
+  }
   &:hover{
-    background-color: transparentize($color-checkbox, 0.9);
+    background: $glass-bg-strong;
+    border-color: $accent-from;
+    box-shadow: 0 0 0 1px rgba(58, 135, 254, 0.35), $glass-shadow-warm;
   }
 }
 .el-upload__tip{
   text-align: center;
-  color: $text-comment;
+  color: $text-muted;
+}
+.el-upload-list__item{
+  background: $glass-bg-soft;
+  border: 1px solid $glass-border;
+  border-radius: $glass-radius-sm;
 }
 
+// progress：蓝到暖橙流动渐变
+.el-progress-bar__outer{
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px;
+}
+.el-progress-bar__inner{
+  background: $accent-gradient;
+  background-size: 200% auto;
+  animation: gradient-flow 6s linear infinite;
+  border-radius: 999px;
+}
+.el-progress__text{
+  color: $text-warm !important;
+}
 
-// dialog
+// input
+.el-input__inner{
+  background: $glass-bg;
+  border: 1px solid $glass-border;
+  border-radius: $glass-radius-sm;
+  color: $text-warm;
+  &::placeholder{
+    color: $text-faint;
+  }
+  &:hover{
+    border-color: $glass-border-strong;
+  }
+  &:focus{
+    border-color: $accent-from;
+    box-shadow: 0 0 0 2px rgba(58, 135, 254, 0.25);
+  }
+}
+.el-input__count{
+  color: $text-faint;
+  .el-input__count-inner{
+    background: transparent;
+  }
+}
+.el-textarea__inner{
+  background: $glass-bg;
+  border: 1px solid $glass-border;
+  border-radius: $glass-radius-sm;
+  color: $text-warm;
+}
+
+// TABLE：玻璃底，行透明
+.el-table{
+  background: $glass-bg;
+  color: $text-warm;
+  @include backdrop-filter(blur($glass-blur) saturate(1.4));
+  border: 1px solid $glass-border;
+  box-shadow: $glass-shadow;
+  &:before{
+    content: none;
+  }
+  &__header{
+    th{
+      border-bottom-color: $glass-border !important;
+    }
+  }
+  th.el-table__cell{
+    background: rgba(255, 255, 255, 0.1);
+    color: $text-warm;
+    border-bottom-color: $glass-border !important;
+  }
+  td{
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  tr{
+    background: transparent;
+    color: $text-warm;
+    &:hover{
+      td{
+        background: rgba(255, 255, 255, 0.07) !important;
+      }
+    }
+  }
+  .el-image__error{
+    background: $glass-bg-soft;
+    color: $text-muted;
+  }
+}
+.el-table__empty-block{
+  background: transparent;
+}
+.el-table__empty-text{
+  color: $text-muted;
+}
+
+// TOOLTIP
+.el-tooltip__popper{
+  background: rgba(20, 18, 46, 0.85) !important;
+  border: 1px solid $glass-border !important;
+  color: $text-warm !important;
+  @include backdrop-filter(blur(14px));
+  &[x-placement^="top"] .popper__arrow{
+    border-top-color: rgba(20, 18, 46, 0.85) !important;
+    &::after{
+      border-top-color: rgba(20, 18, 46, 0.85) !important;
+    }
+  }
+  &[x-placement^="bottom"] .popper__arrow{
+    border-bottom-color: rgba(20, 18, 46, 0.85) !important;
+    &::after{
+      border-bottom-color: rgba(20, 18, 46, 0.85) !important;
+    }
+  }
+}
+
+// NOTIFICATION
+.el-notification{
+  background: rgba(32, 28, 62, 0.72);
+  border: 1px solid $glass-border;
+  border-radius: 16px;
+  box-shadow: $glass-shadow;
+  @include backdrop-filter(blur(20px) saturate(1.4));
+  &__title{
+    color: $text-warm;
+  }
+  &__content{
+    color: $text-muted;
+  }
+  .el-notification__closeBtn{
+    color: $text-muted;
+    &:hover{
+      color: $text-warm;
+    }
+  }
+}
+
+// DIALOG / MESSAGE BOX
 .el-dialog{
-  @include border-radius(5px);
+  background: rgba(32, 28, 62, 0.66);
+  border: 1px solid $glass-border;
+  border-radius: $glass-radius;
+  box-shadow: $glass-shadow;
+  @include backdrop-filter(blur(24px) saturate(1.4));
+  @include border-radius($glass-radius);
   &.el-dialog--center{
     .el-dialog__body{
       padding: 25px 25px 15px;
@@ -61,231 +357,58 @@ $btn-radius: 6px;
       padding: 10px 20px 30px;
     }
   }
+  .el-dialog__header{
+    .el-dialog__title{
+      color: $text-warm;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .el-dialog__headerbtn .el-dialog__close{
+      color: $text-muted;
+      &:hover{
+        color: $text-warm;
+      }
+    }
+  }
+  .el-dialog__body{
+    color: $text-warm;
+  }
+  .item-desc{
+    color: $text-muted;
+  }
+}
+.el-message-box{
+  background: rgba(32, 28, 62, 0.72);
+  border: 1px solid $glass-border;
+  border-radius: $glass-radius;
+  box-shadow: $glass-shadow;
+  @include backdrop-filter(blur(24px) saturate(1.4));
+  &__title{
+    color: $text-warm;
+  }
+  &__content{
+    color: $text-muted;
+  }
+  &__headerbtn .el-message-box__close{
+    color: $text-muted;
+    &:hover{
+      color: $text-warm;
+    }
+  }
+}
+.el-message-box__wrapper,
+.el-dialog__wrapper{
+  @include backdrop-filter(blur(4px));
 }
 
-
-
-@media (prefers-color-scheme: dark) {
-
-  // FORM
-  .el-radio{
-    &__label{
-      color: $dark-text-main;
-    }
-    &__input{
-      color: $dark-text-info;
-      .el-radio__inner{
-        border-color: $dark-border;
-        background-color: $dark-btn-bg;
-      }
-    }
-
-    &.is-checked{
-      .el-radio__inner{
-        background-color: $blue;
-      }
-      .el-radio__label{
-        font-weight: bold;
-      }
-    }
-  }
-
-  .el-checkbox.is-bordered{
-    border-color: $dark-border;
-    color: $dark-text-main;
-    background-color: $dark-btn-bg;
-    .el-checkbox__inner{
-      background-color: $dark-btn-bg-highlight;
-      border-color: $dark-border-highlight;
-    }
-    &:hover{
-      border-color: $dark-border-highlight;
-      .el-checkbox__inner{
-        background-color: $dark-btn-bg-highlight;
-        border-color: $dark-border-highlight;
-      }
-      .el-checkbox__label{
-        color: $dark-text-info;
-      }
-    }
-    &.is-checked{
-      background-color: $blue;
-      .el-checkbox__inner{
-        border-color: white;
-      }
-      .el-checkbox__label{
-        color: white;
-        font-weight: bold;
-      }
-      &:hover{
-        border-color: $blue;
-        .el-checkbox__inner{
-          background-color: white;
-        }
-      }
-    }
-  }
-
-
-
-  // BUTTON
-  .el-button{
-    background-color: $dark-btn-bg;
-    border-color: $dark-border;
-    color: $dark-text-main;
-
-    &:active{
-      transform: translateY(2px);
-    }
-
-    &--default{
-      &.is-plain {
-        background-color: $dark-btn-bg;
-        &:hover {
-          background-color: $blue;
-          border-color: $blue;
-          color: white;
-        }
-      }
-      &.is-circle {
-        background-color: $dark-blue;
-        border-color: $dark-blue;
-        &:hover {
-          background-color: $blue;
-          border-color: $blue;
-          color: white;
-        }
-      }
-    }
-
-    &--success{
-      &.is-plain {
-        background-color: $dark-btn-bg;
-        &:hover {
-          background-color: $green;
-          border-color: $green;
-          color: white;
-        }
-      }
-      &.is-circle {
-        background-color: $dark-green;
-        border-color: $dark-green;
-        &:hover {
-          background-color: $green;
-          border-color: $green;
-          color: white;
-        }
-      }
-    }
-    &--danger{
-      &.is-plain{
-        border-color: $dark-border;
-        background-color: $dark-btn-bg;
-        &:hover{
-          background-color: $red;
-          border-color: $red;
-        }
-      }
-      &.is-circle {
-        background-color: $dark-red;
-        border-color: $dark-red;
-        &:hover {
-          background-color: $red;
-          border-color: $red;
-          color: white;
-        }
-      }
-    }
-  }
-
-  // 文件拖放区
-  .el-upload__tip{
-    color: $dark-text-info;
-  }
-  .el-upload-dragger{
-    background-color: $dark-uploader-bg;
-    border-color: $dark-border;
-    .el-upload__text{
-      color: $dark-text-info;
-    }
-    &:hover{
-      background: $dark-uploader-bg-highlight;
-      border-color: $dark-border-highlight;
-    }
-  }
-
-  // TABLE
-  .el-table{
-    background-color: $dark-bg-td;
-    &:before{ // 去除表格末尾的横线
-      content: none;
-    }
-    &__header{
-      th{
-        border-bottom-color: $dark-border !important;
-      }
-    }
-    th.el-table__cell{
-      background-color: $dark-bg-th;
-      color: $dark-text-info;
-    }
-    td{
-      border-bottom-color: $dark-border !important;
-    }
-    tr{
-      background-color: $dark-bg-td;
-      color: $dark-text-main;
-      &:hover{
-        td{
-          background-color: $dark-bg-th !important;
-        }
-      }
-    }
-  }
-
-
-  // ALERT
-  .el-notification{
-    background-color: $dark-btn-bg-highlight;
-    border-color: $dark-border;
-    &__title{
-      color: white;
-    }
-    &__content{
-      color: $dark-text-info;
-    }
-  }
-
-  // DIALOG
-  .el-dialog{
-    background-color: $dark-dialog-bg;
-    .el-dialog__header{
-      .el-dialog__title{
-        color: $dark-text-main;
-      }
-    }
-    .el-dialog__body{
-      color: $dark-text-main;
-      .el-input{
-        .el-input__inner{
-          border-color: $dark-border;
-          color: $dark-text-main;
-          background-color: $dark-btn-bg;
-        }
-        .el-input__suffix{
-          .el-input__suffix-inner{
-          }
-        }
-        .el-input__count{
-          .el-input__count-inner{
-            background-color: transparent;
-          }
-        }
-      }
-    }
-    .item-desc{
-      color: $dark-text-info;
-    }
-  }
-
+// LOADING
+.el-loading-mask{
+  background: rgba(20, 18, 46, 0.55) !important;
+  @include backdrop-filter(blur(6px));
+}
+.el-loading-spinner .el-loading-text{
+  color: $text-muted;
+}
+.el-loading-spinner .path{
+  stroke: $accent-from;
 }

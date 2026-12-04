@@ -1,54 +1,13 @@
 /*
  * 样式 - 暗黑模式
+ *
+ * 全站已统一为深色玻璃主题（见 unlockmc.scss 与 _element-ui-overwrite.scss），
+ * 不再按 prefers-color-scheme 分亮/暗两套样式；此处不再覆盖底色与文字色，
+ * 避免与玻璃主题打架。仅保留深色模式下与玻璃主题一致的微调。
  */
 
 @media (prefers-color-scheme: dark) {
-  #app{
-    color: $dark-text-info;
-  }
   body{
-    background-color: $dark-bg;
+    background-attachment: fixed;
   }
-
-  // 编辑歌曲信息
-  .music-cover{
-    i{
-      &:hover{
-        color: $color-checkbox;
-      }
-    }
-    .el-image{
-      border: 1px solid $dark-border;
-    }
-  }
-  .edit-item{
-    .label{
-    }
-    .value{
-    }
-    .input{
-      input{
-        background-color: transparent !important;
-        border-bottom: 1px solid $dark-border;
-      }
-    }
-    i{
-      &:hover{
-        color: $color-checkbox;
-      }
-    }
-  }
-
-
-  // footer
-  #app-footer {
-    a {
-      color: lighten($text-comment, 5%);
-      &:hover{
-        color: $color-link;
-      }
-    }
-  }
-
-  // 自定义样式
 }

@@ -290,7 +290,8 @@ export default {
 <style scoped>
 .privacy-tip {
   font-size: 12px;
-  color: #909399;
+  color: rgba(245, 241, 234, 0.6);
   margin: 8px 0 0;
+  text-shadow: 0 1px 10px rgba(8, 6, 28, 0.5);
 }
 </style>
