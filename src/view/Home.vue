@@ -26,7 +26,7 @@
           <el-button icon="el-icon-download" plain @click="handleDownloadAll">下载全部</el-button>
           <el-button icon="el-icon-delete" plain type="danger" @click="handleDeleteAll">清除全部</el-button>
         </div>
-        <p class="privacy-tip">解密在本地进行。</p>
+        <p class="privacy-tip">解密在本地进行</p>
 
         <div class="instant-save-row">
           <el-tooltip class="item" effect="dark" placement="top-start">
@@ -294,6 +294,7 @@ export default {
   font-size: 12px;
   color: rgba(245, 241, 234, 0.6);
   margin: 8px 0 0;
+  text-align: center;
   text-shadow: 0 1px 10px rgba(8, 6, 28, 0.5);
 }
 </style>

@@ -35,9 +35,6 @@ $btn-radius: 12px;
     border-color: $glass-border-strong;
   }
   &.is-checked{
-    background: $accent-gradient;
-    background-size: 200% auto;
-    border-color: transparent;
     .el-checkbox__label{
       color: white;
     }
