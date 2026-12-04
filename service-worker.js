@@ -14,7 +14,7 @@
 importScripts("https://storage.googleapis.com/workbox-cdn/releases/4.3.1/workbox-sw.js");
 
 importScripts(
-  "precache-manifest.2b3f13c350c01805a102e42547b96cef.js"
+  "precache-manifest.a1a13c08d646efe10f3b74010639576f.js"
 );
 
 workbox.core.setCacheNameDetails({prefix: "unlockmc"});
