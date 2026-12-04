@@ -73,7 +73,6 @@ export async function Decrypt(file: Blob, raw_filename: string, raw_ext: string)
 
   const fileBuffer = await GetArrayBuffer(file);
   let musicDecoded = new Uint8Array();
-  let musicID: number | string | undefined;
 
   if (version === 1) {
     musicDecoded = decryptQmcV1(new Uint8Array(fileBuffer));
@@ -81,7 +80,6 @@ export async function Decrypt(file: Blob, raw_filename: string, raw_ext: string)
     const v2Decrypted = await DecryptQmcWasm(fileBuffer, raw_ext);
     if (v2Decrypted.success) {
       musicDecoded = v2Decrypted.data;
-      musicID = v2Decrypted.songId;
       console.log('qmc wasm decoder suceeded');
     } else {
       // v2 检测失败时，降级到 v1 静态密钥再试一次（qmc0/qmc3 等后缀 v1/v2 混用）。
@@ -105,7 +103,6 @@ export async function Decrypt(file: Blob, raw_filename: string, raw_ext: string)
     new Blob([musicDecoded], { type: mime }),
     raw_filename,
     ext,
-    musicID,
   );
 
   return {

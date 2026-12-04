@@ -37,18 +37,6 @@ form >>> input {
         </p>
         <p class="tip">UUID 以明文保存在本机浏览器的本地存储中，换设备需重填，请勿公开或分享给他人。</p>
       </section>
-      <section>
-        <label>
-          <span>联网补全元信息</span>
-          <el-form-item prop="onlineMetaEnabled">
-            <el-switch v-model="form.onlineMetaEnabled"></el-switch>
-          </el-form-item>
-        </label>
-        <p class="tip">
-          开启时，补全封面、歌名等元信息会联网请求 um-api.ixarea.com；关闭后只用文件本地的元信息，
-          不再联网查询封面与曲目信息。解密本身始终在本地进行。
-        </p>
-      </section>
     </el-form>
     <span slot="footer" class="dialog-footer">
       <el-button type="primary" :loading="saving" @click="emitConfirm()">确 定</el-button>
@@ -88,7 +76,6 @@ export default {
       saving: false,
       form: {
         jooxUUID: '',
-        onlineMetaEnabled: true,
       },
       centerDialogVisible: false,
     };
@@ -99,7 +86,6 @@ export default {
   methods: {
     async resetForm() {
       this.form.jooxUUID = await storage.loadJooxUUID();
-      this.form.onlineMetaEnabled = await storage.loadOnlineMetaEnabled();
     },
 
     async cancel() {
@@ -116,7 +102,6 @@ export default {
       this.saving = true;
       try {
         await storage.saveJooxUUID(this.form.jooxUUID);
-        await storage.saveOnlineMetaEnabled(this.form.onlineMetaEnabled);
       } finally {
         this.saving = false;
       }

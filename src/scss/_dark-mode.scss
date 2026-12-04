@@ -51,16 +51,4 @@
   }
 
   // 自定义样式
-  // 首页弹窗提示信息的 更新信息 面板
-  .update-info{
-    border: 1px solid $dark-btn-bg !important;
-    .update-title{
-      color: $dark-text-main;
-      background-color: $dark-btn-bg !important;
-    }
-    .update-content{
-      color: $dark-text-info;
-      padding: 10px;
-    }
-  }
 }

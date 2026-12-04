@@ -30,9 +30,7 @@
         </el-tooltip>
         <el-button icon="el-icon-download" plain @click="handleDownloadAll">下载全部</el-button>
         <el-button icon="el-icon-delete" plain type="danger" @click="handleDeleteAll">清除全部</el-button>
-        <p class="privacy-tip">
-          解密在本地进行；补全封面、歌名等元信息时会联网请求 um-api.ixarea.com，可在“解密设定”中关闭联网补全。
-        </p>
+        <p class="privacy-tip">解密在本地进行。</p>
 
         <el-tooltip class="item" effect="dark" placement="top-start">
           <div slot="content">
@@ -69,7 +67,6 @@ import EditDialog from '@/component/EditDialog';
 import { DownloadBlobMusic, FilenamePolicy, FilenamePolicies, RemoveBlobMusic, DirectlyWriteFile } from '@/utils/utils';
 import { GetImageFromURL, RewriteMetaToMp3, RewriteMetaToFlac, AudioMimeType, split_regex } from '@/decrypt/utils';
 import { parseBlob as metaParseBlob } from 'music-metadata-browser';
-import { storage } from '@/utils/storage';
 
 export default {
   name: 'Home',
@@ -89,13 +86,9 @@ export default {
       playing_auto: false,
       filename_policy: FilenamePolicy.ArtistAndTitle,
       instant_save: false,
-      onlineMetaEnabled: true,
       FilenamePolicies,
       dir: null,
     };
-  },
-  created() {
-    this.refreshOnlineMetaEnabled();
   },
   watch: {
     instant_save(val) {
@@ -103,20 +96,8 @@ export default {
     },
   },
   methods: {
-    async refreshOnlineMetaEnabled() {
-      this.onlineMetaEnabled = await storage.loadOnlineMetaEnabled();
-    },
     handleConfigDone() {
       this.showConfigDialog = false;
-      this.refreshOnlineMetaEnabled();
-    },
-    // 上报统计：_paq 由部署环境注入，本仓库内无定义，不存在时不报错；
-    // 仅在生产环境且用户未关闭联网补全时上报。
-    trackEvent(category, action, name) {
-      if (process.env.NODE_ENV !== 'production') return;
-      if (!this.onlineMetaEnabled) return;
-      if (typeof window === 'undefined' || !window._paq || typeof window._paq.push !== 'function') return;
-      window._paq.push(['trackEvent', category, action, name]);
     },
     async showSuccess(data) {
       if (this.instant_save) {
@@ -130,7 +111,6 @@ export default {
           duration: 3000,
         });
       }
-      this.trackEvent('Unlock', data.rawExt + ',' + data.mime, JSON.stringify([data.title, data.artist, data.album]));
     },
     showFail(errInfo, filename) {
       console.error(errInfo, filename);
@@ -144,7 +124,6 @@ export default {
         message: detail + '，参考使用提示：https://github.com/QDwbd/unlockmc/wiki/使用提示',
         duration: 6000,
       });
-      this.trackEvent('Error', errMsg, filename);
     },
     changePlaying(url) {
       this.playing_url = url;

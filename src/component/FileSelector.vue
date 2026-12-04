@@ -4,7 +4,7 @@
     <div class="el-upload__text">将文件拖到此处，或 <em>点击选择</em></div>
     <div slot="tip" class="el-upload__tip">
       <div>
-        解密在浏览器本地进行；补全封面、歌名等元信息时会联网请求 um-api.ixarea.com（可在“解密设定”中关闭）
+        解密在浏览器本地进行
         <el-tooltip effect="dark" placement="top-start">
           <div slot="content">算法在源代码中已经提供，解密运算都发生在本地</div>
           <i class="el-icon-info" style="font-size: 12px" />

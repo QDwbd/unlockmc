@@ -2,7 +2,6 @@ import {
   AudioMimeType,
   BytesHasPrefix,
   GetArrayBuffer,
-  GetImageFromURL,
   GetMetaFromFile,
   IMusicMeta,
   SniffAudioExt,
@@ -10,7 +9,6 @@ import {
   WriteMetaToMp3,
 } from '@/decrypt/utils';
 import { parseBlob as metaParseBlob } from 'music-metadata-browser';
-import jimp from 'jimp';
 
 import AES from 'crypto-js/aes';
 import PKCS7 from 'crypto-js/pad-pkcs7';
@@ -23,7 +21,6 @@ import CryptoJS from 'crypto-js/core';
 
 import { DecryptResult } from '@/decrypt/entity';
 import { DecryptError } from '@/decrypt/common';
-import { storage } from '@/utils/storage';
 
 const CORE_KEY = EncHex.parse('687a4852416d736f356b496e62617857');
 const META_KEY = EncHex.parse('2331346C6A6B5F215C5D2630553C2728');
@@ -110,7 +107,6 @@ export class NcmDecrypt {
   blob?: Blob;
   oriMeta?: NcmMusicMeta;
   newMeta?: IMusicMeta;
-  image?: { mime: string; buffer: ArrayBuffer; url: string };
 
   constructor(buf: ArrayBuffer, filename: string) {
     if (buf.byteLength < 8) throw new DecryptError('corrupt-file', '文件已损坏/不完整');
@@ -252,23 +248,7 @@ export class NcmDecrypt {
         .filter((val) => val != '');
     }
 
-    // 联网补全开关关闭时不下载专辑封面：albumPic 来自网易 CDN，关掉后只用本地元信息。
-    // 注意：开关默认开启，jsdom/测试环境下 localStorage 无值时 loadOnlineMetaEnabled 返回 true。
-    if (this.oriMeta.albumPic && (await storage.loadOnlineMetaEnabled()))
-      try {
-        this.image = await GetImageFromURL(this.oriMeta.albumPic);
-        while (this.image && this.image.buffer.byteLength >= 1 << 24) {
-          let img = await jimp.read(Buffer.from(this.image.buffer));
-          // jimp.resize(w, h)：第一个参数是宽。原来传的是 getHeight()/2，
-          // 会把宽压成高的一半、按高缩放，破坏宽高比；应按宽减半、等比缩放。
-          await img.resize(Math.round(img.getWidth() / 2), jimp.AUTO);
-          this.image.buffer = await img.getBufferAsync('image/jpeg');
-        }
-      } catch (e) {
-        console.log('fetch cover image failed', e);
-      }
-
-    this.newMeta = { title: info.title, artists, album: this.oriMeta.album, picture: this.image?.buffer };
+    this.newMeta = { title: info.title, artists, album: this.oriMeta.album };
   }
 
   async _writeMeta() {
@@ -298,7 +278,6 @@ export class NcmDecrypt {
       artist: this.newMeta.artists?.join('; '),
       ext: this.format,
       album: this.newMeta.album,
-      picture: this.image?.url,
       file: URL.createObjectURL(this.blob),
       blob: this.blob,
       mime: this.mime,

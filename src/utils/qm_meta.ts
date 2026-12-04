@@ -10,8 +10,6 @@ import {
   AudioMimeType,
   split_regex,
 } from '@/decrypt/utils';
-import { getQMImageURLFromPMID, queryAlbumCover, querySongInfoById } from '@/utils/api';
-import { storage } from '@/utils/storage';
 
 interface MetaResult {
   title: string;
@@ -28,15 +26,9 @@ const fromGBK = (text?: string) => iconv.decode(Buffer.from(text || ''), 'gbk');
  * @param musicBlob 音乐文件（解密后）
  * @param name 文件名
  * @param ext 原始后缀名
- * @param id 曲目 ID（<code>number</code>类型或纯数字组成的字符串）
  * @returns Promise
  */
-export async function extractQQMusicMeta(
-  musicBlob: Blob,
-  name: string,
-  ext: string,
-  id?: number | string,
-): Promise<MetaResult> {
+export async function extractQQMusicMeta(musicBlob: Blob, name: string, ext: string): Promise<MetaResult> {
   const musicMeta = await metaParseBlob(musicBlob);
   for (let metaIdx in musicMeta.native) {
     if (!musicMeta.native.hasOwnProperty(metaIdx)) continue;
@@ -54,23 +46,10 @@ export async function extractQQMusicMeta(
     }
   }
 
-  const onlineMetaEnabled = await storage.loadOnlineMetaEnabled();
-
-  if (id && id !== '0' && onlineMetaEnabled) {
-    try {
-      return await fetchMetadataFromSongId(id, ext, musicMeta, musicBlob);
-    } catch (e) {
-      console.warn('在线获取曲目信息失败，回退到本地 meta 提取', e);
-    }
-  }
-
   const info = GetMetaFromFile(name, musicMeta.common.title, musicMeta.common.artist);
   info.artist = info.artist || '';
 
-  let imageURL = GetCoverFromFile(musicMeta);
-  if (!imageURL) {
-    imageURL = await getCoverImage(info.title, info.artist, musicMeta.common.album, onlineMetaEnabled);
-  }
+  const imageURL = GetCoverFromFile(musicMeta);
 
   return {
     title: info.title,
@@ -88,49 +67,6 @@ export async function extractQQMusicMeta(
   };
 }
 
-async function fetchMetadataFromSongId(
-  id: number | string,
-  ext: string,
-  musicMeta: IAudioMetadata,
-  blob: Blob,
-): Promise<MetaResult> {
-  const info = await querySongInfoById(id);
-  const imageURL = getQMImageURLFromPMID(info.track_info.album.pmid);
-  const artists = info.track_info.singer.map((singer) => singer.name);
-
-  return {
-    title: info.track_info.title,
-    artist: artists.join(','),
-    album: info.track_info.album.name,
-    imgUrl: imageURL,
-
-    blob: await writeMetaToAudioFile({
-      title: info.track_info.title,
-      artists,
-      ext,
-      imageURL,
-      musicMeta,
-      blob,
-    }),
-  };
-}
-
-async function getCoverImage(
-  title: string,
-  artist?: string,
-  album?: string,
-  onlineMetaEnabled: boolean = true,
-): Promise<string> {
-  if (!onlineMetaEnabled) return '';
-  try {
-    const data = await queryAlbumCover(title, artist, album);
-    return getQMImageURLFromPMID(data.Id, data.Type);
-  } catch (e) {
-    console.warn(e);
-  }
-  return '';
-}
-
 interface NewAudioMeta {
   title: string;
   artists: string[];
@@ -144,7 +80,7 @@ interface NewAudioMeta {
 
 async function writeMetaToAudioFile(info: NewAudioMeta): Promise<Blob> {
   try {
-    // imageURL 为空（本地无封面且联网补全已关）时不请求，避免 fetch('') 误请求当前页面。
+    // imageURL 为空（本地无封面）时不请求，避免 fetch('') 误请求当前页面。
     const imageInfo = info.imageURL ? await GetImageFromURL(info.imageURL) : undefined;
     if (info.imageURL && !imageInfo) {
       console.warn('获取图像失败');
