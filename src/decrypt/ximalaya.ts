@@ -1,6 +1,6 @@
-import { parseBlob as metaParseBlob } from 'music-metadata-browser';
-import { AudioMimeType, SniffAudioExt, GetArrayBuffer, GetMetaFromFile } from './utils';
+import { SniffAudioExt, GetArrayBuffer } from './utils';
 import { DecryptResult } from '@/decrypt/entity';
+import { DecryptError, assembleDecryptResult } from '@/decrypt/common';
 
 const HandlerMap: Map<string, (data: Uint8Array) => Uint8Array> = new Map([
   ['x2m', ProcessX2M],
@@ -10,28 +10,14 @@ const HandlerMap: Map<string, (data: Uint8Array) => Uint8Array> = new Map([
 export async function Decrypt(file: File, raw_filename: string, raw_ext: string): Promise<DecryptResult> {
   const buffer = new Uint8Array(await GetArrayBuffer(file));
   const handler = HandlerMap.get(raw_ext);
-  if (!handler) throw 'File type is incorrect!';
+  if (!handler) throw new DecryptError('unsupported-format', 'File type is incorrect!');
   let musicDecoded: Uint8Array = handler(buffer);
 
   const ext = SniffAudioExt(musicDecoded, 'm4a');
-  const mime = AudioMimeType[ext];
-
-  let musicBlob = new Blob([musicDecoded], { type: mime });
-
-  const musicMeta = await metaParseBlob(musicBlob);
-
-  const info = GetMetaFromFile(raw_filename, musicMeta.common.title, musicMeta.common.artist);
-
-  return {
-    picture: '',
-    title: info.title,
-    artist: info.artist,
-    ext: ext,
-    album: musicMeta.common.album,
-    blob: musicBlob,
-    file: URL.createObjectURL(musicBlob),
-    mime: mime,
-  };
+  return assembleDecryptResult(musicDecoded, raw_filename, ext, {
+    artist: (common) => common.artist,
+    picture: () => '',
+  });
 }
 
 function ProcessX2M(data: Uint8Array) {

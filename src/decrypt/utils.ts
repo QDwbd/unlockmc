@@ -17,7 +17,7 @@ export const WAV_HEADER = [0x52, 0x49, 0x46, 0x46];
 export const AAC_HEADER = [0xff, 0xf1];
 export const DFF_HEADER = [0x46, 0x52, 0x4d, 0x38];
 
-export const AudioMimeType: { [key: string]: string } = {
+export const AudioMimeType: Record<string, string> = {
   mp3: 'audio/mpeg',
   flac: 'audio/flac',
   m4a: 'audio/mp4',
@@ -43,6 +43,8 @@ export function BytesEqual(a: Uint8Array, b: Uint8Array): boolean {
 
 export function SniffAudioExt(data: Uint8Array, fallback_ext: string = 'mp3'): string {
   if (BytesHasPrefix(data, MP3_HEADER)) return 'mp3';
+  // 无 ID3 头的裸 MP3：帧同步头 0xFFEx（11 个同步位）。
+  if (data.length >= 2 && data[0] === 0xff && (data[1] & 0xe0) === 0xe0) return 'mp3';
   if (BytesHasPrefix(data, FLAC_HEADER)) return 'flac';
   if (BytesHasPrefix(data, OGG_HEADER)) return 'ogg';
   if (data.length >= 4 + M4A_HEADER.length && BytesHasPrefix(data.slice(4), M4A_HEADER)) return 'm4a';
@@ -60,7 +62,7 @@ export function GetArrayBuffer(obj: Blob): Promise<ArrayBuffer> {
     reader.onload = (e) => {
       const rs = e.target?.result;
       if (!rs) {
-        reject('read file failed');
+        reject(new Error('read file failed'));
       } else {
         resolve(rs as ArrayBuffer);
       }
@@ -94,7 +96,8 @@ export function GetMetaFromFile(
   const items = filename.split(separator);
   if (items.length > 1) {
     //由文件名和原metadata共同决定歌手tag(有时从文件名看有多个歌手，而metadata只有一个)
-    if (!meta.artist || meta.artist.split(split_regex).length < items[0].trim().split(split_regex).length) meta.artist = items[0].trim();
+    if (!meta.artist || meta.artist.split(split_regex).length < items[0].trim().split(split_regex).length)
+      meta.artist = items[0].trim();
     if (!meta.title) meta.title = items[1].trim();
   } else if (items.length === 1) {
     if (!meta.title) meta.title = items[0].trim();
@@ -182,11 +185,12 @@ export function RewriteMetaToMp3(audioData: Buffer, info: IMusicMeta, original: 
   // preserve original data
   const frames = original.native['ID3v2.4'] || original.native['ID3v2.3'] || original.native['ID3v2.2'] || [];
   frames.forEach((frame) => {
-    if (frame.id !== 'TPE1'
-      && frame.id !== 'TIT2'
-      && frame.id !== 'TALB'
-      && frame.id !== 'TPE2'
-      && frame.id !== 'TCON'
+    if (
+      frame.id !== 'TPE1' &&
+      frame.id !== 'TIT2' &&
+      frame.id !== 'TALB' &&
+      frame.id !== 'TPE2' &&
+      frame.id !== 'TCON'
     ) {
       try {
         writer.setFrame(frame.id, frame.value);

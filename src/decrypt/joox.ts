@@ -1,4 +1,4 @@
-import jooxFactory from '@unlock-music/joox-crypto';
+import jooxFactory from './joox-crypto';
 
 import { DecryptResult } from './entity';
 import { AudioMimeType, GetArrayBuffer, SniffAudioExt } from './utils';

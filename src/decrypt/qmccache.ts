@@ -1,18 +1,10 @@
-import {
-  AudioMimeType,
-  GetArrayBuffer,
-  GetCoverFromFile,
-  GetMetaFromFile,
-  SniffAudioExt,
-  SplitFilename,
-} from '@/decrypt/utils';
+import { GetArrayBuffer, SniffAudioExt, SplitFilename } from '@/decrypt/utils';
 
 import { Decrypt as QmcDecrypt, HandlerMap } from '@/decrypt/qmc';
 import { DecryptQmcWasm } from '@/decrypt/qmc_wasm';
 
 import { DecryptResult } from '@/decrypt/entity';
-
-import { parseBlob as metaParseBlob } from 'music-metadata-browser';
+import { DecryptError, assembleDecryptResult } from '@/decrypt/common';
 
 export async function Decrypt(file: Blob, raw_filename: string, raw_ext: string): Promise<DecryptResult> {
   const buffer = await GetArrayBuffer(file);
@@ -29,30 +21,18 @@ export async function Decrypt(file: Blob, raw_filename: string, raw_ext: string)
     } else {
       throw new Error(qmcDecrypted.error || '(unknown error)');
     }
+  } else {
+    throw new DecryptError('wasm-unavailable', '当前环境不支持 WebAssembly，无法解密 QQ 音乐缓存文件');
   }
 
   let ext = SniffAudioExt(musicDecoded, '');
   const newName = SplitFilename(raw_filename);
-  let audioBlob: Blob;
   if (ext !== '' || newName.ext === 'mp3') {
-    audioBlob = new Blob([musicDecoded], { type: AudioMimeType[ext] });
+    return assembleDecryptResult(musicDecoded, raw_filename, ext);
   } else if (newName.ext in HandlerMap) {
-    audioBlob = new Blob([musicDecoded], { type: 'application/octet-stream' });
+    const audioBlob = new Blob([musicDecoded], { type: 'application/octet-stream' });
     return QmcDecrypt(audioBlob, newName.name, newName.ext);
   } else {
-    throw '不支持的QQ音乐缓存格式';
+    throw new DecryptError('unsupported-format', '不支持的QQ音乐缓存格式');
   }
-  const tag = await metaParseBlob(audioBlob);
-  const { title, artist } = GetMetaFromFile(raw_filename, tag.common.title, String(tag.common.artists || tag.common.artist || ""));
-
-  return {
-    title,
-    artist,
-    ext,
-    album: tag.common.album,
-    picture: GetCoverFromFile(tag),
-    file: URL.createObjectURL(audioBlob),
-    blob: audioBlob,
-    mime: AudioMimeType[ext],
-  };
 }

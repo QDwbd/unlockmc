@@ -11,6 +11,7 @@ import {
   split_regex,
 } from '@/decrypt/utils';
 import { getQMImageURLFromPMID, queryAlbumCover, querySongInfoById } from '@/utils/api';
+import { storage } from '@/utils/storage';
 
 interface MetaResult {
   title: string;
@@ -20,7 +21,7 @@ interface MetaResult {
   blob: Blob;
 }
 
-const fromGBK = (text?: string) => iconv.decode(new Buffer(text || ''), 'gbk');
+const fromGBK = (text?: string) => iconv.decode(Buffer.from(text || ''), 'gbk');
 
 /**
  *
@@ -41,11 +42,11 @@ export async function extractQQMusicMeta(
     if (!musicMeta.native.hasOwnProperty(metaIdx)) continue;
     if (musicMeta.native[metaIdx].some((item) => item.id === 'TCON' && item.value === '(12)')) {
       console.warn('try using gbk encoding to decode meta');
-      musicMeta.common.artist = '';
+      // 注意：不要先把 artist 置空再解码——旧代码 `artist = ''; fromGBK('')` 恒为空，
+      // 该分支是死代码；去掉置空后，无 artists 数组时解码原 artist 字符串，有则解码数组。
       if (!musicMeta.common.artists) {
         musicMeta.common.artist = fromGBK(musicMeta.common.artist);
-      }
-      else {
+      } else {
         musicMeta.common.artist = musicMeta.common.artists.map(fromGBK).join();
       }
       musicMeta.common.title = fromGBK(musicMeta.common.title);
@@ -53,7 +54,9 @@ export async function extractQQMusicMeta(
     }
   }
 
-  if (id && id !== '0') {
+  const onlineMetaEnabled = await storage.loadOnlineMetaEnabled();
+
+  if (id && id !== '0' && onlineMetaEnabled) {
     try {
       return await fetchMetadataFromSongId(id, ext, musicMeta, musicBlob);
     } catch (e) {
@@ -66,7 +69,7 @@ export async function extractQQMusicMeta(
 
   let imageURL = GetCoverFromFile(musicMeta);
   if (!imageURL) {
-    imageURL = await getCoverImage(info.title, info.artist, musicMeta.common.album);
+    imageURL = await getCoverImage(info.title, info.artist, musicMeta.common.album, onlineMetaEnabled);
   }
 
   return {
@@ -112,7 +115,13 @@ async function fetchMetadataFromSongId(
   };
 }
 
-async function getCoverImage(title: string, artist?: string, album?: string): Promise<string> {
+async function getCoverImage(
+  title: string,
+  artist?: string,
+  album?: string,
+  onlineMetaEnabled: boolean = true,
+): Promise<string> {
+  if (!onlineMetaEnabled) return '';
   try {
     const data = await queryAlbumCover(title, artist, album);
     return getQMImageURLFromPMID(data.Id, data.Type);
@@ -135,8 +144,9 @@ interface NewAudioMeta {
 
 async function writeMetaToAudioFile(info: NewAudioMeta): Promise<Blob> {
   try {
-    const imageInfo = await GetImageFromURL(info.imageURL);
-    if (!imageInfo) {
+    // imageURL 为空（本地无封面且联网补全已关）时不请求，避免 fetch('') 误请求当前页面。
+    const imageInfo = info.imageURL ? await GetImageFromURL(info.imageURL) : undefined;
+    if (info.imageURL && !imageInfo) {
       console.warn('获取图像失败');
     }
     const newMeta = { picture: imageInfo?.buffer, title: info.title, artists: info.artists };

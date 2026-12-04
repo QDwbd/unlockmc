@@ -1,9 +1,9 @@
 import { KgmCrypto } from '@xhacker/kgmwasm/KgmWasmBundle';
 import KgmCryptoModule from '@xhacker/kgmwasm/KgmWasmBundle';
-import { MergeUint8Array } from '@/utils/MergeUint8Array';
+import { WASM_CHUNK_SIZE, decryptWasmChunks } from '@/decrypt/common';
 
 // 每次可以处理 2M 的数据
-const DECRYPTION_BUF_SIZE = 2 *1024 * 1024;
+const DECRYPTION_BUF_SIZE = WASM_CHUNK_SIZE;
 
 export interface KGMDecryptionResult {
   success: boolean;
@@ -25,8 +25,8 @@ export async function DecryptKgmWasm(kgmBlob: ArrayBuffer, ext: string): Promise
 
   try {
     KgmCryptoObj = await KgmCryptoModule();
-  } catch (err: any) {
-    result.error = err?.message || 'wasm 加载失败';
+  } catch (err: unknown) {
+    result.error = err instanceof Error ? err.message : 'wasm 加载失败';
     return result;
   }
   if (!KgmCryptoObj) {
@@ -35,34 +35,33 @@ export async function DecryptKgmWasm(kgmBlob: ArrayBuffer, ext: string): Promise
   }
 
   // 申请内存块，并文件末端数据到 WASM 的内存堆
-  let kgmBuf = new Uint8Array(kgmBlob);
+  const kgmBuf = new Uint8Array(kgmBlob);
   const pKgmBuf = KgmCryptoObj._malloc(DECRYPTION_BUF_SIZE);
-  const preDecDataSize = Math.min(DECRYPTION_BUF_SIZE, kgmBlob.byteLength); // 初始化缓冲区大小
-  KgmCryptoObj.writeArrayToMemory(kgmBuf.slice(0, preDecDataSize), pKgmBuf);
-
-  // 进行解密初始化
-  const headerSize = KgmCryptoObj.preDec(pKgmBuf, preDecDataSize, ext);
-  kgmBuf = kgmBuf.slice(headerSize);
-
-  const decryptedParts = [];
-  let offset = 0;
-  let bytesToDecrypt = kgmBuf.length;
-  while (bytesToDecrypt > 0) {
-    const blockSize = Math.min(bytesToDecrypt, DECRYPTION_BUF_SIZE);
-
-    // 解密一些片段
-    const blockData = new Uint8Array(kgmBuf.slice(offset, offset + blockSize));
-    KgmCryptoObj.writeArrayToMemory(blockData, pKgmBuf);
-    KgmCryptoObj.decBlob(pKgmBuf, blockSize, offset);
-    decryptedParts.push(KgmCryptoObj.HEAPU8.slice(pKgmBuf, pKgmBuf + blockSize));
-
-    offset += blockSize;
-    bytesToDecrypt -= blockSize;
+  if (!pKgmBuf) {
+    result.error = 'wasm 内存分配失败';
+    return result;
   }
-  KgmCryptoObj._free(pKgmBuf);
+  try {
+    const preDecDataSize = Math.min(DECRYPTION_BUF_SIZE, kgmBlob.byteLength); // 初始化缓冲区大小
+    KgmCryptoObj.writeArrayToMemory(kgmBuf.subarray(0, preDecDataSize), pKgmBuf);
 
-  result.data = MergeUint8Array(decryptedParts);
-  result.success = true;
+    // 进行解密初始化
+    const headerSize = KgmCryptoObj.preDec(pKgmBuf, preDecDataSize, ext);
+    if (headerSize < 0 || headerSize > kgmBuf.length) {
+      result.error = 'kgm 解密初始化失败';
+      return result;
+    }
+
+    result.data = decryptWasmChunks(
+      KgmCryptoObj,
+      kgmBuf.subarray(headerSize),
+      pKgmBuf,
+      (_decBlobReturn, blockSize) => blockSize,
+    );
+    result.success = true;
+  } finally {
+    KgmCryptoObj._free(pKgmBuf);
+  }
 
   return result;
 }

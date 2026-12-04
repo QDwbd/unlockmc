@@ -1,30 +1,20 @@
-import {
-  AudioMimeType,
-  BytesHasPrefix,
-  GetArrayBuffer,
-  GetCoverFromFile,
-  GetMetaFromFile,
-  SniffAudioExt,
-} from '@/decrypt/utils';
+import { BytesHasPrefix, GetArrayBuffer, SniffAudioExt } from '@/decrypt/utils';
 import { Decrypt as RawDecrypt } from '@/decrypt/raw';
 
-import { parseBlob as metaParseBlob } from 'music-metadata-browser';
 import { DecryptResult } from '@/decrypt/entity';
+import { assembleDecryptResult } from '@/decrypt/common';
 
 //prettier-ignore
 const MagicHeader = [
     0x79, 0x65, 0x65, 0x6C, 0x69, 0x6F, 0x6E, 0x2D,
     0x6B, 0x75, 0x77, 0x6F, 0x2D, 0x74, 0x6D, 0x65,
 ];
-const MagicHeader2 = [
-    0x79, 0x65, 0x65, 0x6C, 0x69, 0x6F, 0x6E, 0x2D,
-    0x6B, 0x75, 0x77, 0x6F, 0x00, 0x00, 0x00, 0x00,
-];
+const MagicHeader2 = [0x79, 0x65, 0x65, 0x6c, 0x69, 0x6f, 0x6e, 0x2d, 0x6b, 0x75, 0x77, 0x6f, 0x00, 0x00, 0x00, 0x00];
 const PreDefinedKey = 'MoOtOiTvINGwd2E6n0E1i7L5t2IoOoNk';
 
 export async function Decrypt(file: File, raw_filename: string, _: string): Promise<DecryptResult> {
   const oriData = new Uint8Array(await GetArrayBuffer(file));
-    if (!BytesHasPrefix(oriData, MagicHeader) && !BytesHasPrefix(oriData, MagicHeader2)) {
+  if (!BytesHasPrefix(oriData, MagicHeader) && !BytesHasPrefix(oriData, MagicHeader2)) {
     if (SniffAudioExt(oriData) === 'aac') {
       return await RawDecrypt(file, raw_filename, 'aac', false);
     }
@@ -38,21 +28,7 @@ export async function Decrypt(file: File, raw_filename: string, _: string): Prom
   for (let cur = 0; cur < lenAudioData; ++cur) audioData[cur] ^= mask[cur % 0x20];
 
   const ext = SniffAudioExt(audioData);
-  const mime = AudioMimeType[ext];
-  let musicBlob = new Blob([audioData], { type: mime });
-
-  const musicMeta = await metaParseBlob(musicBlob);
-  const { title, artist } = GetMetaFromFile(raw_filename, musicMeta.common.title, String(musicMeta.common.artists || musicMeta.common.artist || ""));
-  return {
-    album: musicMeta.common.album,
-    picture: GetCoverFromFile(musicMeta),
-    file: URL.createObjectURL(musicBlob),
-    blob: musicBlob,
-    mime,
-    title,
-    artist,
-    ext,
-  };
+  return assembleDecryptResult(audioData, raw_filename, ext);
 }
 
 function createMaskFromKey(keyBytes: Uint8Array): Uint8Array {

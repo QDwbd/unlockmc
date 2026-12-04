@@ -21,7 +21,7 @@
           @cancel="showEditDialog = false"
           @ok="handleEdit"
         ></edit-dialog>
-        <config-dialog :show="showConfigDialog" @done="showConfigDialog = false"></config-dialog>
+        <config-dialog :show="showConfigDialog" @done="handleConfigDone"></config-dialog>
         <el-tooltip class="item" effect="dark" placement="top">
           <div slot="content">
             <span> 部分解密方案需要设定解密参数。 </span>
@@ -30,6 +30,9 @@
         </el-tooltip>
         <el-button icon="el-icon-download" plain @click="handleDownloadAll">下载全部</el-button>
         <el-button icon="el-icon-delete" plain type="danger" @click="handleDeleteAll">清除全部</el-button>
+        <p class="privacy-tip">
+          解密在本地进行；补全封面、歌名等元信息时会联网请求 um-api.ixarea.com，可在“解密设定”中关闭联网补全。
+        </p>
 
         <el-tooltip class="item" effect="dark" placement="top-start">
           <div slot="content">
@@ -52,7 +55,8 @@
       :table-data="tableData"
       @download="saveFile"
       @edit="editFile"
-      @play="changePlaying" />
+      @play="changePlaying"
+    />
   </div>
 </template>
 
@@ -65,6 +69,7 @@ import EditDialog from '@/component/EditDialog';
 import { DownloadBlobMusic, FilenamePolicy, FilenamePolicies, RemoveBlobMusic, DirectlyWriteFile } from '@/utils/utils';
 import { GetImageFromURL, RewriteMetaToMp3, RewriteMetaToFlac, AudioMimeType, split_regex } from '@/decrypt/utils';
 import { parseBlob as metaParseBlob } from 'music-metadata-browser';
+import { storage } from '@/utils/storage';
 
 export default {
   name: 'Home',
@@ -84,9 +89,13 @@ export default {
       playing_auto: false,
       filename_policy: FilenamePolicy.ArtistAndTitle,
       instant_save: false,
+      onlineMetaEnabled: true,
       FilenamePolicies,
       dir: null,
     };
+  },
+  created() {
+    this.refreshOnlineMetaEnabled();
   },
   watch: {
     instant_save(val) {
@@ -94,6 +103,21 @@ export default {
     },
   },
   methods: {
+    async refreshOnlineMetaEnabled() {
+      this.onlineMetaEnabled = await storage.loadOnlineMetaEnabled();
+    },
+    handleConfigDone() {
+      this.showConfigDialog = false;
+      this.refreshOnlineMetaEnabled();
+    },
+    // 上报统计：_paq 由部署环境注入，本仓库内无定义，不存在时不报错；
+    // 仅在生产环境且用户未关闭联网补全时上报。
+    trackEvent(category, action, name) {
+      if (process.env.NODE_ENV !== 'production') return;
+      if (!this.onlineMetaEnabled) return;
+      if (typeof window === 'undefined' || !window._paq || typeof window._paq.push !== 'function') return;
+      window._paq.push(['trackEvent', category, action, name]);
+    },
     async showSuccess(data) {
       if (this.instant_save) {
         await this.saveFile(data);
@@ -106,26 +130,21 @@ export default {
           duration: 3000,
         });
       }
-      if (process.env.NODE_ENV === 'production') {
-        let _rp_data = [data.title, data.artist, data.album];
-        window._paq.push(['trackEvent', 'Unlock', data.rawExt + ',' + data.mime, JSON.stringify(_rp_data)]);
-      }
+      this.trackEvent('Unlock', data.rawExt + ',' + data.mime, JSON.stringify([data.title, data.artist, data.album]));
     },
     showFail(errInfo, filename) {
       console.error(errInfo, filename);
+      // 纯文本通知：错误信息与文件名均不拼进 HTML，避免文件名/报错内容注入。
+      // 跨 worker 序列化后 DecryptError 的自定义 toString 可能丢失，取 message 才能
+      // 保证显示的是用户文案而不是 "Error: …"。
+      const errMsg = errInfo instanceof Error ? errInfo.message : String(errInfo);
+      const detail = [errMsg, filename ? String(filename) : ''].filter(Boolean).join('，');
       this.$notify.error({
         title: '出现问题',
-        message:
-          errInfo +
-          '，' +
-          filename +
-          '，参考<a target="_blank" href="https://git.unlock-music.dev/um/web/wiki/使用提示">使用提示</a>',
-        dangerouslyUseHTMLString: true,
+        message: detail + '，参考使用提示：https://github.com/QDwbd/unlockmc/wiki/使用提示',
         duration: 6000,
       });
-      if (process.env.NODE_ENV === 'production') {
-        window._paq.push(['trackEvent', 'Error', String(errInfo), filename]);
-      }
+      this.trackEvent('Error', errMsg, filename);
     },
     changePlaying(url) {
       this.playing_url = url;
@@ -140,16 +159,40 @@ export default {
     handleDecryptionConfig() {
       this.showConfigDialog = true;
     },
-    handleDownloadAll() {
-      let index = 0;
-      let c = setInterval(() => {
-        if (index < this.tableData.length) {
-          this.saveFile(this.tableData[index]);
-          index++;
-        } else {
-          clearInterval(c);
+    // 在同一次点击手势内顺序触发全部下载：旧的 setInterval(…, 300) 会脱离用户手势，
+    // 多个下载易被浏览器拦截；顺序同步触发仍可能被拦截，事后以通知提醒用户放行。
+    async handleDownloadAll() {
+      if (!this.tableData.length) {
+        this.$notify.info({
+          title: '没有可下载的文件',
+          message: '请先解锁歌曲，再使用下载全部。',
+          duration: 3000,
+        });
+        return;
+      }
+      const total = this.tableData.length;
+      let failed = 0;
+      for (const item of this.tableData.slice()) {
+        try {
+          await this.saveFile(item);
+        } catch (e) {
+          failed++;
+          console.warn('下载全部时触发失败', e);
         }
-      }, 300);
+      }
+      if (failed > 0) {
+        this.$notify.warning({
+          title: '部分下载未触发',
+          message: `共 ${total} 个，${failed} 个触发失败；若浏览器拦截了多个文件下载，请允许本站的多个文件自动下载后重试。`,
+          duration: 6000,
+        });
+      } else {
+        this.$notify.info({
+          title: '已触发全部下载',
+          message: `共触发 ${total} 个下载；若个别文件没有出现，请检查浏览器是否拦截了多个文件自动下载。`,
+          duration: 6000,
+        });
+      }
     },
     async handleEdit(data) {
       this.showEditDialog = false;
@@ -164,6 +207,9 @@ export default {
       let writeSuccess = true;
       let notifyMsg = '成功修改 ' + this.editing_data.title;
       try {
+        // mime 必须在 metaParseBlob 之前声明：旧代码在 try 末尾才 const mime，
+        // 此处先用会触发 TDZ ReferenceError，导致编辑永远失败。
+        const mime = AudioMimeType[this.editing_data.ext] || AudioMimeType.mp3;
         const musicMeta = await metaParseBlob(new Blob([this.editing_data.blob], { type: mime }));
         let imageInfo = undefined;
         if (this.editing_data.picture !== '') {
@@ -181,7 +227,6 @@ export default {
           genre: data.genre.split(split_regex),
         };
         const buffer = Buffer.from(await this.editing_data.blob.arrayBuffer());
-        const mime = AudioMimeType[this.editing_data.ext] || AudioMimeType.mp3;
         if (this.editing_data.ext === 'mp3') {
           this.editing_data.blob = new Blob([RewriteMetaToMp3(buffer, newMeta, musicMeta)], { type: mime });
         } else if (this.editing_data.ext === 'flac') {
@@ -262,3 +307,11 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.privacy-tip {
+  font-size: 12px;
+  color: #909399;
+  margin: 8px 0 0;
+}
+</style>

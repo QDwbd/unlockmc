@@ -1,14 +1,7 @@
-import {
-  AudioMimeType,
-  BytesHasPrefix,
-  GetArrayBuffer,
-  GetCoverFromFile,
-  GetMetaFromFile,
-  SniffAudioExt,
-} from '@/decrypt/utils';
-import { parseBlob as metaParseBlob } from 'music-metadata-browser';
+import { BytesHasPrefix, GetArrayBuffer, SniffAudioExt } from '@/decrypt/utils';
 import { DecryptResult } from '@/decrypt/entity';
 import { DecryptKgmWasm } from '@/decrypt/kgm_wasm';
+import { DecryptError, assembleDecryptResult } from '@/decrypt/common';
 
 //prettier-ignore
 const VprHeader = [
@@ -28,30 +21,16 @@ export async function Decrypt(file: File, raw_filename: string, raw_ext: string)
   } else {
     if (!BytesHasPrefix(new Uint8Array(oriData), KgmHeader)) throw Error('Not a valid kgm(a) file!');
   }
-  let musicDecoded = new Uint8Array();
-  if (globalThis.WebAssembly) {
-    const kgmDecrypted = await DecryptKgmWasm(oriData, raw_ext);
-    if (kgmDecrypted.success) {
-      musicDecoded = kgmDecrypted.data;
-      console.log('kgm wasm decoder suceeded');
-    } else {
-      throw new Error(kgmDecrypted.error || '(unknown error)');
-    }
+  if (!globalThis.WebAssembly) {
+    throw new DecryptError('wasm-unavailable', '当前环境不支持 WebAssembly，无法解密 KGM 文件');
   }
+  const kgmDecrypted = await DecryptKgmWasm(oriData, raw_ext);
+  if (!kgmDecrypted.success) {
+    throw new Error(kgmDecrypted.error || '(unknown error)');
+  }
+  const musicDecoded = kgmDecrypted.data;
+  console.log('kgm wasm decoder suceeded');
 
   const ext = SniffAudioExt(musicDecoded);
-  const mime = AudioMimeType[ext];
-  let musicBlob = new Blob([musicDecoded], { type: mime });
-  const musicMeta = await metaParseBlob(musicBlob);
-  const { title, artist } = GetMetaFromFile(raw_filename, musicMeta.common.title, String(musicMeta.common.artists || musicMeta.common.artist || ""));
-  return {
-    album: musicMeta.common.album,
-    picture: GetCoverFromFile(musicMeta),
-    file: URL.createObjectURL(musicBlob),
-    blob: musicBlob,
-    ext,
-    mime,
-    title,
-    artist,
-  };
+  return assembleDecryptResult(musicDecoded, raw_filename, ext);
 }

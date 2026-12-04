@@ -1,4 +1,13 @@
+import { storage } from '@/utils/storage';
+
 export const IXAREA_API_ENDPOINT = 'https://um-api.ixarea.com';
+
+/** 联网补全元信息是否开启（默认开）。关闭时下方的封面/曲目查询直接拒绝，由调用方回退到本地元信息。 */
+async function assertOnlineMetaEnabled(): Promise<void> {
+  if (!(await storage.loadOnlineMetaEnabled())) {
+    throw new Error('已关闭联网补全元信息');
+  }
+}
 
 export interface UpdateInfo {
   Found: boolean;
@@ -23,6 +32,7 @@ export interface CoverInfo {
 }
 
 export async function queryAlbumCover(title: string, artist?: string, album?: string): Promise<CoverInfo> {
+  await assertOnlineMetaEnabled();
   const endpoint = IXAREA_API_ENDPOINT + '/music/qq-cover';
   const params = new URLSearchParams([
     ['Title', title],
@@ -99,6 +109,7 @@ export interface RawQMBatchResponse<T> {
 }
 
 export async function querySongInfoById(id: string | number): Promise<SongInfoResponse> {
+  await assertOnlineMetaEnabled();
   const url = `${IXAREA_API_ENDPOINT}/meta/qq-music-raw/${id}`;
   const result: RawQMBatchResponse<SongInfoResponse> = await fetch(url).then((r) => r.json());
   if (result.code === 0 && result.req_1.code === 0) {

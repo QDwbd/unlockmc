@@ -12,10 +12,14 @@ import { Decrypt as JooxDecrypt } from '@/decrypt/joox';
 import { Decrypt as XimalayaDecrypt } from './ximalaya';
 import { DecryptResult, FileInfo } from '@/decrypt/entity';
 import { SplitFilename } from '@/decrypt/utils';
+import { DecryptError } from '@/decrypt/common';
 import { storage } from '@/utils/storage';
 import InMemoryStorage from '@/utils/storage/InMemoryStorage';
 
-export async function Decrypt(file: FileInfo, config: Record<string, any>): Promise<DecryptResult> {
+/** 传给 Decrypt 的配置：storage.getAll() 的结果，键是 'um.conf.*'，值是字符串/布尔/数字。 */
+export type DecryptConfig = Record<string, string | boolean | number | undefined>;
+
+export async function Decrypt(file: FileInfo, config: DecryptConfig): Promise<DecryptResult> {
   // Worker thread will fallback to in-memory storage.
   if (storage instanceof InMemoryStorage) {
     await storage.setAll(config);
@@ -102,10 +106,8 @@ export async function Decrypt(file: FileInfo, config: Record<string, any>): Prom
     case 'x3m':
       rt_data = await XimalayaDecrypt(file.raw, raw.name, raw.ext);
       break;
-    case 'mflach': //QQ Music New Flac
-      throw '网页版无法解锁，请使用<a target="_blank" href="https://git.unlock-music.dev/um/cli">CLI版本</a>'
     default:
-      throw '不支持此文件格式';
+      throw new DecryptError('unsupported-format', '不支持此文件格式');
   }
 
   if (!rt_data.rawExt) rt_data.rawExt = raw.ext;

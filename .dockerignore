@@ -1,0 +1,13 @@
+.git
+.gitignore
+.github
+.gitea
+dist
+node_modules
+*.zip
+*.tar.gz
+Dockerfile
+.dockerignore
+README.md
+docs
+testdata

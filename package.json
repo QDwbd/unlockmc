@@ -1,5 +1,5 @@
 {
-  "name": "unlock-music",
+  "name": "unlockmc",
   "version": "1.10.8",
   "ext_build": 0,
   "updateInfo": "修正 joox 在远程获取 API 信息出错时不能正确回退到本地元信息获取的错误。",
@@ -7,9 +7,13 @@
   "description": "Unlock encrypted music file in browser.",
   "repository": {
     "type": "git",
-    "url": "https://git.unlock-music.dev/um/web"
+    "url": "https://github.com/QDwbd/unlockmc"
   },
   "private": true,
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  },
   "scripts": {
     "postinstall": "patch-package",
     "serve": "vue-cli-service serve",
@@ -23,7 +27,6 @@
   },
   "dependencies": {
     "@babel/preset-typescript": "^7.16.5",
-    "@unlock-music/joox-crypto": "^0.0.1",
     "@xhacker/kgmwasm": "^1.0.0",
     "@xhacker/qmcwasm": "^1.0.0",
     "base64-js": "^1.5.1",
@@ -33,7 +36,7 @@
     "element-ui": "^2.15.5",
     "iconv-lite": "^0.6.3",
     "jimp": "^0.16.1",
-    "metaflac-js": "^1.0.5",
+    "metaflac-js": "1.0.5",
     "music-metadata": "7.9.0",
     "music-metadata-browser": "2.2.7",
     "register-service-worker": "^1.7.2",
@@ -43,6 +46,7 @@
   "devDependencies": {
     "@types/crypto-js": "^4.0.2",
     "@types/jest": "^27.0.3",
+    "@types/node": "18.19.50",
     "@vue/cli-plugin-babel": "^4.5.13",
     "@vue/cli-plugin-pwa": "^4.5.13",
     "@vue/cli-plugin-typescript": "^4.5.13",

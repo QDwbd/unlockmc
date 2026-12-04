@@ -60,6 +60,7 @@ export function RemoveBlobMusic(data: DecryptResult) {
 
 export class DecryptQueue {
   private readonly pending: (() => Promise<void>)[];
+  private running = false;
 
   constructor() {
     this.pending = [];
@@ -71,10 +72,32 @@ export class DecryptQueue {
   }
 
   private consume() {
+    // 正在跑任务时直接返回，由任务结束后的 finishTask 接着消费队列；
+    // 否则同步连续 queue() 会让多个任务同时跑起来，队列就失去串行意义。
+    if (this.running) return;
     const fn = this.pending.shift();
-    if (fn)
-      fn()
-        .then(() => this.consume)
-        .catch(console.error);
+    if (!fn) return;
+    this.running = true;
+    let task: Promise<void>;
+    try {
+      task = fn();
+    } catch (err: unknown) {
+      // 同步抛出的任务也不应卡住队列。
+      console.error(err);
+      this.finishTask();
+      return;
+    }
+    task.then(
+      () => this.finishTask(),
+      (err: unknown) => {
+        console.error(err);
+        this.finishTask();
+      },
+    );
+  }
+
+  private finishTask() {
+    this.running = false;
+    this.consume();
   }
 }

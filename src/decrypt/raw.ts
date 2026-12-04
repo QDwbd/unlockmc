@@ -1,8 +1,7 @@
-import { AudioMimeType, GetArrayBuffer, GetCoverFromFile, GetMetaFromFile, SniffAudioExt } from '@/decrypt/utils';
+import { AudioMimeType, GetArrayBuffer, SniffAudioExt } from '@/decrypt/utils';
 
 import { DecryptResult } from '@/decrypt/entity';
-
-import { parseBlob as metaParseBlob } from 'music-metadata-browser';
+import { assembleDecryptResultFromBlob } from '@/decrypt/common';
 
 export async function Decrypt(
   file: Blob,
@@ -11,22 +10,11 @@ export async function Decrypt(
   detect: boolean = true,
 ): Promise<DecryptResult> {
   let ext = raw_ext;
+  let audioBlob = file;
   if (detect) {
     const buffer = new Uint8Array(await GetArrayBuffer(file));
     ext = SniffAudioExt(buffer, raw_ext);
-    if (ext !== raw_ext) file = new Blob([buffer], { type: AudioMimeType[ext] });
+    if (ext !== raw_ext) audioBlob = new Blob([buffer], { type: AudioMimeType[ext] });
   }
-  const tag = await metaParseBlob(file);
-  const { title, artist } = GetMetaFromFile(raw_filename, tag.common.title, String(tag.common.artists || tag.common.artist || ''));
-
-  return {
-    title,
-    artist,
-    ext,
-    album: tag.common.album,
-    picture: GetCoverFromFile(tag),
-    file: URL.createObjectURL(file),
-    blob: file,
-    mime: AudioMimeType[ext],
-  };
+  return assembleDecryptResultFromBlob(audioBlob, raw_filename, ext);
 }

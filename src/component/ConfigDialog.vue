@@ -33,11 +33,20 @@ form >>> input {
           下载该加密文件的 JOOX 应用所记录的设备唯一识别码。
           <br />
           参见：
-          <a
-            href="https://github.com/QDwbd/unlockmc/wiki"
-          >
-            获取设备 UUID · unlockmc/joox-crypto Wiki</a
-          >。
+          <a href="https://github.com/QDwbd/unlockmc/wiki"> 获取设备 UUID · 帮助 Wiki</a>。
+        </p>
+        <p class="tip">UUID 以明文保存在本机浏览器的本地存储中，换设备需重填，请勿公开或分享给他人。</p>
+      </section>
+      <section>
+        <label>
+          <span>联网补全元信息</span>
+          <el-form-item prop="onlineMetaEnabled">
+            <el-switch v-model="form.onlineMetaEnabled"></el-switch>
+          </el-form-item>
+        </label>
+        <p class="tip">
+          开启时，补全封面、歌名等元信息会联网请求 um-api.ixarea.com；关闭后只用文件本地的元信息，
+          不再联网查询封面与曲目信息。解密本身始终在本地进行。
         </p>
       </section>
     </el-form>
@@ -51,9 +60,11 @@ form >>> input {
 import { storage } from '@/utils/storage';
 import Ruby from './Ruby';
 
-// FIXME: 看起来不会触发这个验证提示？
+// 为空表示未配置 JOOX（不使用 JOOX 解密时可留空）；非空时必须是 32 位十六进制。
 function validateJooxUUID(rule, value, callback) {
-  if (!value || !/^[\da-fA-F]{32}$/.test(value)) {
+  if (!value) {
+    callback();
+  } else if (!/^[\da-fA-F]{32}$/.test(value)) {
     callback(new Error('无效的 Joox UUID，请参考 Wiki 获取。'));
   } else {
     callback();
@@ -77,6 +88,7 @@ export default {
       saving: false,
       form: {
         jooxUUID: '',
+        onlineMetaEnabled: true,
       },
       centerDialogVisible: false,
     };
@@ -87,6 +99,7 @@ export default {
   methods: {
     async resetForm() {
       this.form.jooxUUID = await storage.loadJooxUUID();
+      this.form.onlineMetaEnabled = await storage.loadOnlineMetaEnabled();
     },
 
     async cancel() {
@@ -95,9 +108,18 @@ export default {
     },
 
     async emitConfirm() {
+      // 保存前执行表单校验；不通过不保存、不关闭对话框。
+      const valid = await new Promise((resolve) => {
+        this.$refs.form.validate((ok) => resolve(ok));
+      });
+      if (!valid) return;
       this.saving = true;
-      await storage.saveJooxUUID(this.form.jooxUUID);
-      this.saving = false;
+      try {
+        await storage.saveJooxUUID(this.form.jooxUUID);
+        await storage.saveOnlineMetaEnabled(this.form.onlineMetaEnabled);
+      } finally {
+        this.saving = false;
+      }
       this.$emit('done');
     },
   },

@@ -1,8 +1,8 @@
 <template>
-  <el-table :data="tableData" style="width: 100%">
-    <el-table-column label="封面">
+  <el-table :data="tableData" style="width: 100%" empty-text="暂无已解锁的歌曲，可将文件拖到上方区域开始解锁">
+    <el-table-column label="封面" width="120">
       <template slot-scope="scope">
-        <el-image :src="scope.row.picture" style="width: 100px; height: 100px">
+        <el-image :src="scope.row.picture" fit="contain" style="width: 100px; height: 100px">
           <div slot="error" class="image-slot el-image__error">暂无封面</div>
         </el-image>
       </template>
@@ -20,6 +20,11 @@
     <el-table-column label="专辑">
       <template #default="scope">
         <p>{{ scope.row.album }}</p>
+      </template>
+    </el-table-column>
+    <el-table-column label="大小" width="100">
+      <template #default="scope">
+        <p>{{ formatSize(scope.row.blob && scope.row.blob.size) }}</p>
       </template>
     </el-table-column>
     <el-table-column label="操作">
@@ -46,6 +51,12 @@ export default {
   },
 
   methods: {
+    formatSize(size) {
+      if (typeof size !== 'number' || Number.isNaN(size)) return '—';
+      if (size >= 1024 * 1024) return (size / 1024 / 1024).toFixed(1) + ' MB';
+      if (size >= 1024) return (size / 1024).toFixed(1) + ' KB';
+      return size + ' B';
+    },
     handlePlay(index, row) {
       this.$emit('play', row.file);
     },

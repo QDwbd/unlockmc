@@ -1,16 +1,16 @@
 import { Decrypt as RawDecrypt } from '@/decrypt/raw';
 import { DecryptResult } from '@/decrypt/entity';
-import { AudioMimeType, BytesHasPrefix, GetArrayBuffer, GetCoverFromFile, GetMetaFromFile } from '@/decrypt/utils';
-
-import { parseBlob as metaParseBlob } from 'music-metadata-browser';
+import { BytesHasPrefix, GetArrayBuffer } from '@/decrypt/utils';
+import { assembleDecryptResult } from '@/decrypt/common';
 
 const MagicHeader = [0x69, 0x66, 0x6d, 0x74];
 const MagicHeader2 = [0xfe, 0xfe, 0xfe, 0xfe];
-const FileTypeMap: { [key: string]: string } = {
-  ' WAV': '.wav',
-  FLAC: '.flac',
-  ' MP3': '.mp3',
-  ' A4M': '.m4a',
+// 注意：值不带点。以前带点（'.wav'）时 AudioMimeType 查不到、下载文件名会变成“歌名..wav”。
+export const XmFileTypeMap: Record<string, string> = {
+  ' WAV': 'wav',
+  FLAC: 'flac',
+  ' MP3': 'mp3',
+  ' A4M': 'm4a',
 };
 
 export async function Decrypt(file: File, raw_filename: string, raw_ext: string): Promise<DecryptResult> {
@@ -24,7 +24,7 @@ export async function Decrypt(file: File, raw_filename: string, raw_ext: string)
   }
 
   let typeText = new TextDecoder().decode(oriData.slice(4, 8));
-  if (!FileTypeMap.hasOwnProperty(typeText)) {
+  if (!XmFileTypeMap.hasOwnProperty(typeText)) {
     throw Error('未知的.xm文件类型');
   }
 
@@ -34,34 +34,19 @@ export async function Decrypt(file: File, raw_filename: string, raw_ext: string)
   let lenAudioData = audioData.length;
   for (let cur = dataOffset; cur < lenAudioData; ++cur) audioData[cur] = (audioData[cur] - key) ^ 0xff;
 
-  const ext = FileTypeMap[typeText];
-  const mime = AudioMimeType[ext];
-  let musicBlob = new Blob([audioData], { type: mime });
-
-  const musicMeta = await metaParseBlob(musicBlob);
-  if (ext === 'wav') {
-    //todo:未知的编码方式
-    console.info(musicMeta.common);
-    musicMeta.common.album = '';
-    musicMeta.common.artist = '';
-    musicMeta.common.title = '';
-  }
-  const { title, artist } = GetMetaFromFile(
-    raw_filename,
-    musicMeta.common.title,
-    String(musicMeta.common.artists || musicMeta.common.artist || ""),
-    raw_filename.indexOf('_') === -1 ? '-' : '_',
-  );
-
-  return {
-    title,
-    artist,
-    ext,
-    mime,
-    album: musicMeta.common.album,
-    picture: GetCoverFromFile(musicMeta),
-    file: URL.createObjectURL(musicBlob),
-    blob: musicBlob,
+  const ext = XmFileTypeMap[typeText];
+  return assembleDecryptResult(audioData, raw_filename, ext, {
+    separator: raw_filename.indexOf('_') === -1 ? '-' : '_',
     rawExt: 'xm',
-  };
+    adjustMeta:
+      ext === 'wav'
+        ? (meta) => {
+            //todo:未知的编码方式
+            console.info(meta.common);
+            meta.common.album = '';
+            meta.common.artist = '';
+            meta.common.title = '';
+          }
+        : undefined,
+  });
 }

@@ -4,12 +4,13 @@
     <div class="el-upload__text">将文件拖到此处，或 <em>点击选择</em></div>
     <div slot="tip" class="el-upload__tip">
       <div>
-        仅在浏览器内对文件进行解锁，无需消耗流量
+        解密在浏览器本地进行；补全封面、歌名等元信息时会联网请求 um-api.ixarea.com（可在“解密设定”中关闭）
         <el-tooltip effect="dark" placement="top-start">
-          <div slot="content">算法在源代码中已经提供，所有运算都发生在本地</div>
+          <div slot="content">算法在源代码中已经提供，解密运算都发生在本地</div>
           <i class="el-icon-info" style="font-size: 12px" />
         </el-tooltip>
       </div>
+      <div>单个文件上限 500 MB，超出将拒绝处理</div>
       <div>
         工作模式: {{ parallel ? '多线程 Worker' : '单线程 Queue' }}
         <el-tooltip effect="dark" placement="top-start">
@@ -21,8 +22,7 @@
         </el-tooltip>
       </div>
     </div>
-    <transition name="el-fade-in"
-      ><!--todo: add delay to animation-->
+    <transition name="el-fade-in">
       <el-progress
         v-show="progress_show"
         :format="progress_string"
@@ -40,6 +40,9 @@ import { spawn, Worker, Pool } from 'threads';
 import { Decrypt } from '@/decrypt';
 import { DecryptQueue } from '@/utils/utils';
 import { storage } from '@/utils/storage';
+
+// 单文件大小上限：超大文件会占满浏览器内存导致页面崩溃，超限直接拒绝并明确提示。
+const MAX_FILE_SIZE = 500 * 1024 * 1024;
 
 export default {
   name: 'FileSelector',
@@ -73,6 +76,15 @@ export default {
       return `${this.task_finished} / ${this.task_all}`;
     },
     async addFile(file) {
+      const size = file.size ?? file.raw?.size;
+      if (typeof size === 'number' && size > MAX_FILE_SIZE) {
+        this.$emit(
+          'error',
+          `文件超过 500 MB 上限（当前约 ${(size / 1024 / 1024).toFixed(1)} MB），已拒绝处理`,
+          file.name,
+        );
+        return;
+      }
       this.task_all++;
       this.queue.queue(async (dec = Decrypt) => {
         console.log('start handling', file.name);

@@ -1,130 +1,58 @@
+# Unlock Music（音乐解锁）
 
-### 自行构建
+Unlock Music 的 fork：在浏览器里解锁各音乐平台下载的加密音频文件，还原为可播放的 MP3 / FLAC 等格式。解密全程在本地浏览器中完成，文件不会上传到任何服务器。
 
-- 环境要求
-  - nodejs (v22.x)
-  - npm
+> 本仓库是 [Unlock Music](https://github.com/unlock-music/um-web) 上游项目的 fork，由 QDwbd 维护：<https://github.com/QDwbd/unlockmc>
 
-1. 获取项目源代码后安装相关依赖：
+## 支持格式
 
-   ```sh
-   npm install
-   npm ci
-   ```
+| 来源 | 加密格式 | 解密后格式 |
+| --- | --- | --- |
+| 网易云音乐 | `.ncm`、`.uc`（缓存） | MP3 / FLAC |
+| QQ 音乐（Android） | `.qmc0`、`.qmc3`、`.qmc2`、`.qmc4`、`.qmc6`、`.qmc8`、`.qmcflac`、`.qmcogg`、`.tkm`、`.bkcmp3`、`.bkcm4a`、`.bkcflac`、`.bkcwav`、`.bkcape`、`.bkcogg`、`.bkcwma`、`.cache`（缓存） | MP3 / Ogg / FLAC / M4a |
+| QQ 音乐（iOS） | `.tm0`、`.tm3`、`.tm2`、`.tm6` | MP3 / M4a |
+| QQ 音乐（新版 / Mac / 微云） | `.mflac`、`.mflac0`、`.mflach`、`.mgg`、`.mgg1`、`.mgg0`、`.mmp4`、`.mggl`、`666c6163`、`6d7033`、`6f6767`、`6d3461`、`776176` | FLAC / Ogg / MP4 / MP3 / M4a / Wav |
+| 酷狗音乐 | `.kgm`、`.kgma`、`.vpr` | MP3 / FLAC |
+| 酷我音乐 | `.kwm` | MP3 / FLAC |
+| 虾米音乐 | `.xm`，以及 `.wav`、`.mp3`、`.flac`、`.m4a`、`.ogg` | Wav / MP3 / FLAC / M4a / Ogg |
+| 咪咕音乐 | `.mg3d` | Wav |
+| JOOX | `.ofl_en` | 需在“解密设定”中填入设备 UUID，见 [获取 JOOX 设备 UUID](docs/joox-uuid.md) |
+| 喜马拉雅 | `.x2m`、`.x3m` | MP3 |
 
-2. 然后进行构建：
+## 隐私声明
 
-   ```sh
-   npm run build
-   ```
+- **解密在本地完成**：音频文件只在你的浏览器内读取和解密，不会上传到服务器。
+- **联网补全元信息/封面**：QQ 音乐文件在解密后会尝试联网补全曲目信息与封面，请求发往 `um-api.ixarea.com`（发送歌名、歌手、专辑名或曲目 ID），用于查询元数据与专辑封面；网易云音乐文件会下载内嵌元数据里的专辑封面（网易 CDN）。失败时自动回退到文件本地的元信息。**“解密设定”里有关闭联网补全的开关**，关闭后只用本地元信息，不再发起上述请求（版本检查仍会请求同一域名查询新版本）。
+- **版本检查**：启动时可能会向同一域名查询新版本信息。
 
-   - 构建后的产物可以在 `dist` 目录找到
-   - 如果需要github page可以执行 `npm run deploy`
-   - 如果是用于开发，可以执行 `npm run serve`
+## 自行构建
 
-3. 如需构建浏览器扩展，构建成功后还需要执行：
+环境要求：
 
-   ```sh
-   npm run make-extension
-   ```
-## 前言
-
-[JOOX Music](https://play.google.com/store/apps/details?id=com.tencent.ibg.joox)（[官网](https://www.joox.com/)）的 *设备 UUID*（设备唯一识别码）是一个在应用安装后的初次启动之时随机生成的值。
-
-它由 32 位十六进制字符（数字 `0`-`9` 以及字母 `a`-`f`）组成，像下面这样：
-
-```text
-12345678901234567890aabbccddeeff
-```
-
-生成后，该值将被安全的储存至软件的私有目录下，不能被外部访问。
-
-因此，你需要使用一些“技巧”来获取它。当然，每种方法都有各自的风险，请在操作前三思而后行。
-
-⚠️ 警告：请不要公开你的设备 UUID，因为 JOOX 会上报当前设备信息。如果一定要提供样本，建议直接联系开发人员提供。
-
-### 手机 root 法
-
-⚠️ 警告
-
-- 手机进行 root 后可能会造成预料外的后果，因此不推荐使用 _主力设备_ 来进行 root 操作。
-  - 可能的后果包括但不限于：部分应用拒绝启动、不兼容、或系统无法正常使用。
-  - 作者不对此后果负责。
-
-#### 📦 准备工作
-
-<details open>
-<summary><strong>在移动设备操作</strong></summary>
-
-  1. 安装<ruby>终端模拟器<rp>(</rp><rt>Terminal Emulator for Android</rt><rp>)</rp></ruby>：[Google Play](https://play.google.com/store/apps/details?id=jackpal.androidterm) | [F-Droid](https://f-droid.org/en/packages/jackpal.androidterm/) | [GitHub](https://jackpal.github.io/Android-Terminal-Emulator/)
-  2. 启动终端模拟器，键入 `su` 并回车确认。
-  3. 若询问 “超级用户请求”，将授权限制从 “永久” 更改为 “_仅此一次_”，然后轻触 “允许” 继续  
-自动弹出的“超级用户请求”
-</details>
-
-<details><summary><strong>在电脑操作</strong></summary>
-
-  1. 安装 adb 工具包并安装对应驱动
-  2. 启用 “开发者模式” → “允许 USB 调试”
-  3. 在电脑终端或控制台键入 `adb shell su` 并回车
-  4. 若询问 “超级用户请求”，将授权限制从 “永久” 更改为 “_仅此一次_”，然后轻触 “允许” 继续  
-![自动弹出的“超级用户请求”](https://git.unlock-music.dev/um/joox-crypto/wiki/raw/imgs/root-permission.png "自动弹出的“超级用户请求”")
-</details>
-
-准备好后，粘贴（推荐）或键入下述内容获得设备 UUID（32 位字符）：
+- Node.js 20（见 [.nvmrc](.nvmrc)，推荐用 nvm：`nvm use`）
+- npm 10
 
 ```sh
-grep -aoE "OPENUDID2[^0-9a-f]*([0-9a-f]{32})" /data/data/com.tencent.ibg.joox/files/mmkv/globalconfig | tail -c 33
+git clone https://github.com/QDwbd/unlockmc.git
+cd unlockmc
+npm ci
+npm run build
 ```
 
-你应该看到一行乱码般的文字。
+- 构建产物在 `dist/` 目录。
+- 开发模式：`npm run serve`
+- 构建浏览器扩展：构建成功后执行 `npm run make-extension`
+- 构建全部变体并打包：`npm run build:all`
+- 部署到 GitHub Pages：`npm run deploy`
+- 运行测试：`npm test`
 
-双击这串设备 UUID 文字，然后右键复制即可。
+也可以用 Docker 构建并运行（多阶段构建，Node 20 构建 + nginx 提供静态文件）：
 
-### 虚拟 Xposed 环境（待完成）
+```sh
+docker build -t unlockmc .
+docker run --rm -p 8080:80 unlockmc
+```
 
-⚠️ 注意
+## 许可证
 
-- 该方法不需要 root。
-- 该方法可能会被检测而**导致账号或设备被封锁**。
-    - 作者不对此后果负责。
-- 该方法无法解密现有的加密文件。
-- 你需要重新安装一次 JOOX，因为需要重新安装一份应用副本到虚拟 Xposed 环境内。
-    - 这意味着你已经下载好的文件无法被解密。
-- 此后无法从 Google Play 升级 JOOX。
-
-📦 准备工作
-
-- [太极框架](https://taichi.cool/zh/)或同类框架
-
-未完待续…
-
-### 重置法
-
-⚠️ 注意
-
-- 该方法不需要 root
-- 该方法需要重置应用数据或重新安装
-    - 这意味着你已经下载好的文件无法被解密。
-
-📦 准备工作
-
-- 安装 JOOX Music
-- 启用 “开发者模式” → “允许 USB 调试”
-- 安装 ADB 套件 → [Android Platform Tools](https://developer.android.com/studio/releases/platform-tools#downloads) 或使用包管理器安装；
-- 将设备连接到到电脑。
-
-1. 在电脑启动终端（cmd 或 [Windows Terminal](https://www.microsoft.com/zh-cn/p/jixun/9n0dx20hk701)），粘贴键入下述内容并回车：
-
-   ```bash
-   adb logcat -e "getOpenUUID"
-   ```
-
-    - 若是看到 `--------- beginning of main` 则表示一切正常。
-
-2. 回到手机，长按应用图标，选择“应用信息”  
-3. 依次选择 “储存和缓存” → “清除储存空间”  
-4. 在弹出的信息框选择确定
-5. 回到启动器主页并打开 Joox Music 应用，等待其显示登入界面。
-6. 回到终端，此时会显示一串文字。双击这串设备 UUID 文字，然后右键复制即可。  
-ADB 的 logcat 显示的设备 UUID 值
+MIT License，见 [LICENSE](LICENSE)。
