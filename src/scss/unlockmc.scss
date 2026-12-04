@@ -98,12 +98,22 @@ body::after{
   }
 }
 
-// 音频播放
+// 音频播放：玻璃胶囊（原生控件改深色，面板透明透出玻璃底）
 audio{
   margin-top: 20px;
   width: 100%;
-  border-radius: 14px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  background: $glass-bg;
+  border: 1px solid $glass-border;
+  border-radius: 999px;
+  box-shadow: $glass-shadow;
   outline: none;
+  color-scheme: dark;
+  @include backdrop-filter(blur(18px) saturate(1.4));
+  &::-webkit-media-controls-panel{
+    background-color: transparent;
+  }
 }
 
 .table-content{

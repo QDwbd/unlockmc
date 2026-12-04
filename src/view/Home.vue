@@ -3,12 +3,6 @@
     <file-selector @error="showFail" @success="showSuccess" />
 
     <div id="app-control">
-      <el-row class="mb-3">
-        <span>歌曲命名格式：</span>
-        <el-radio v-for="k in FilenamePolicies" :key="k.key" v-model="filename_policy" :label="k.key">
-          {{ k.text }}
-        </el-radio>
-      </el-row>
       <el-row>
         <edit-dialog
           :show="showEditDialog"
@@ -49,7 +43,6 @@
 
     <PreviewTable
       class="table-content"
-      :policy="filename_policy"
       :table-data="tableData"
       @download="saveFile"
       @edit="editFile"
@@ -64,7 +57,7 @@ import PreviewTable from '@/component/PreviewTable';
 import ConfigDialog from '@/component/ConfigDialog';
 import EditDialog from '@/component/EditDialog';
 
-import { DownloadBlobMusic, FilenamePolicy, FilenamePolicies, RemoveBlobMusic, DirectlyWriteFile } from '@/utils/utils';
+import { DownloadBlobMusic, RemoveBlobMusic, DirectlyWriteFile } from '@/utils/utils';
 import { GetImageFromURL, RewriteMetaToMp3, RewriteMetaToFlac, AudioMimeType, split_regex } from '@/decrypt/utils';
 import { parseBlob as metaParseBlob } from 'music-metadata-browser';
 
@@ -84,9 +77,7 @@ export default {
       tableData: [],
       playing_url: '',
       playing_auto: false,
-      filename_policy: FilenamePolicy.ArtistAndTitle,
       instant_save: false,
-      FilenamePolicies,
       dir: null,
     };
   },
@@ -249,7 +240,7 @@ export default {
     },
     async saveFile(data) {
       if (this.dir) {
-        await DirectlyWriteFile(data, this.filename_policy, this.dir);
+        await DirectlyWriteFile(data, this.dir);
         this.$notify({
           title: '保存成功',
           message: data.title,
@@ -258,7 +249,7 @@ export default {
           duration: 3000,
         });
       } else {
-        DownloadBlobMusic(data, this.filename_policy);
+        DownloadBlobMusic(data);
       }
     },
     async showDirectlySave() {

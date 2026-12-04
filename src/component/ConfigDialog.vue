@@ -8,15 +8,20 @@ label {
 form >>> input {
   font-family: 'Courier New', Courier, monospace;
 }
-
-* >>> .um-config-dialog {
-  max-width: 90%;
-  width: 40em;
-}
 </style>
 
 <template>
-  <el-dialog @close="cancel()" title="解密设定" :visible="show" custom-class="um-config-dialog" center>
+  <el-dialog
+    @close="cancel()"
+    title="解密设定"
+    :visible="show"
+    custom-class="um-config-dialog"
+    center
+    append-to-body
+    top="5vh"
+    :close-on-click-modal="true"
+    :close-on-press-escape="true"
+  >
     <el-form ref="form" :rules="rules" status-icon :model="form" label-width="0">
       <section>
         <label>

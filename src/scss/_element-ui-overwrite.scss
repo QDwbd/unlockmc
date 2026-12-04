@@ -102,8 +102,11 @@ $btn-radius: 12px;
   &:active{
     transform: translateY(2px);
   }
-  &--primary{
-    background: $accent-gradient;
+  // 双类选择器：盖过后加载的 Element UI 主题（同名单类选择器，hover/focus 时
+  // 主题用纯色 background 会把渐变图盖掉），让流动渐变在默认、悬停、聚焦、按下四态都看得见。
+  &.el-button--primary{
+    background-color: transparent;
+    background-image: $accent-gradient;
     background-size: 200% auto;
     border-color: transparent;
     color: white;
@@ -111,11 +114,15 @@ $btn-radius: 12px;
     animation: gradient-flow 8s ease infinite;
     &:hover,
     &:focus{
-      background: $accent-gradient;
+      background-color: transparent;
+      background-image: $accent-gradient;
       background-size: 200% auto;
       border-color: transparent;
       color: white;
       box-shadow: 0 10px 36px rgba(255, 122, 69, 0.35), 0 8px 32px rgba(8, 6, 28, 0.3);
+    }
+    &:active{
+      background-image: $accent-gradient;
     }
   }
   &--success{
@@ -342,13 +349,32 @@ $btn-radius: 12px;
 }
 
 // DIALOG / MESSAGE BOX
+// 对话框宽度（原先写在两个对话框组件的 scoped 样式里；对话框 append-to-body 后
+// 被移到 body 下，scoped 的深层选择器不再命中，改放全局样式）。
+.um-config-dialog{
+  max-width: 90%;
+  width: 40em;
+}
+.um-edit-dialog{
+  max-width: 90%;
+  width: 30em;
+}
+// 遮罩：不透明度足够的深色底，对话框背后的页面不再透出来干扰阅读。
+.v-modal{
+  background: rgba(10, 8, 28, 0.62);
+}
 .el-dialog{
-  background: rgba(32, 28, 62, 0.66);
+  // 背景接近不透明：之前 0.66 太透，下方按钮会透出来。
+  background: rgba(30, 26, 58, 0.94);
   border: 1px solid $glass-border;
   border-radius: $glass-radius;
   box-shadow: $glass-shadow;
   @include backdrop-filter(blur(24px) saturate(1.4));
   @include border-radius($glass-radius);
+  // 限高 + 纵向 flex：标题栏与底部按钮同时可见，超长内容只滚 body 区。
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
   &.el-dialog--center{
     .el-dialog__body{
       padding: 25px 25px 15px;
@@ -358,6 +384,7 @@ $btn-radius: 12px;
     }
   }
   .el-dialog__header{
+    flex: 0 0 auto;
     .el-dialog__title{
       color: $text-warm;
       font-weight: 600;
@@ -372,6 +399,12 @@ $btn-radius: 12px;
   }
   .el-dialog__body{
     color: $text-warm;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .el-dialog__footer{
+    flex: 0 0 auto;
   }
   .item-desc{
     color: $text-muted;

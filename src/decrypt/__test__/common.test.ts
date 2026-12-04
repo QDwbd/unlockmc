@@ -1,5 +1,5 @@
 import { SniffAudioExt, SplitFilename } from '../utils';
-import { GetDownloadFilename, FilenamePolicy } from '@/utils/utils';
+import { GetDownloadFilename } from '@/utils/utils';
 import { DecryptResult } from '../entity';
 import { DecryptError, decryptWasmChunks, WasmChunkModule } from '../common';
 
@@ -46,14 +46,14 @@ describe('SplitFilename', () => {
 });
 
 describe('GetDownloadFilename', () => {
-  it('builds filenames without a doubled dot', () => {
-    const data = makeResult({ title: 'Song', artist: 'Singer', ext: 'wav' });
-    expect(GetDownloadFilename(data, FilenamePolicy.ArtistAndTitle)).toBe('Singer - Song.wav');
-    expect(GetDownloadFilename(data, FilenamePolicy.TitleOnly)).toBe('Song.wav');
-    expect(GetDownloadFilename(data, FilenamePolicy.TitleAndArtist)).toBe('Song - Singer.wav');
-    expect(GetDownloadFilename({ ...data, rawFilename: 'orig' }, FilenamePolicy.SameAsOriginal)).toBe('orig.wav');
-    // ext 带点是 xm 旧 bug 的根源：文件名会变成“歌名..wav”。
-    expect(GetDownloadFilename(data, FilenamePolicy.TitleOnly)).not.toContain('..');
+  it('keeps the original filename and only swaps the extension', () => {
+    const data = makeResult({ title: 'Song', artist: 'Singer', ext: 'wav', rawFilename: 'orig' });
+    expect(GetDownloadFilename(data)).toBe('orig.wav');
+    // 没有原文件名时回退到标题，避免产出“.wav”这种只有后缀的名字。
+    expect(GetDownloadFilename(makeResult({ title: 'Song', artist: 'Singer', ext: 'wav' }))).toBe('Song.wav');
+    // ext 带点也不会出现双点（xm 旧 bug 的根源：文件名会变成“歌名..wav”）。
+    expect(GetDownloadFilename(makeResult({ title: 'Song', artist: 'Singer', ext: '.wav', rawFilename: 'orig' }))).toBe('orig.wav');
+    expect(GetDownloadFilename(data)).not.toContain('..');
   });
 });
 

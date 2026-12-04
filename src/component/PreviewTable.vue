@@ -47,7 +47,6 @@ export default {
   name: 'PreviewTable',
   props: {
     tableData: { type: Array, required: true },
-    policy: { type: Number, required: true },
   },
 
   methods: {

@@ -1,6 +1,6 @@
 import { XmFileTypeMap, Decrypt as decryptXm } from '../xm';
 import { AudioMimeType } from '../utils';
-import { GetDownloadFilename, FilenamePolicy } from '@/utils/utils';
+import { GetDownloadFilename } from '@/utils/utils';
 import { parseBlob as metaParseBlobOrig } from 'music-metadata-browser';
 
 jest.mock('music-metadata-browser', () => ({
@@ -90,7 +90,9 @@ describe('decrypt/xm', () => {
     const wav = makeWav();
     const xm = makeXmFile(wav, 0x10, ' WAV');
     const result = await decryptXm(new Blob([xm]) as File, 'Singer - Song', 'xm');
-    const filename = GetDownloadFilename(result, FilenamePolicy.ArtistAndTitle);
+    // 直接调 decryptXm 时 rawFilename 未填；实际走 index.ts 解密时会按原文件名填上，
+    // 这里补上以覆盖“原文件名只换后缀”的真实行为。
+    const filename = GetDownloadFilename({ ...result, rawFilename: 'Singer - Song' });
     expect(filename).toBe('Singer - Song.wav');
     expect(filename).not.toContain('..');
   });

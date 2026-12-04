@@ -1,12 +1,15 @@
-<style scoped>
-* >>> .um-edit-dialog {
-  max-width: 90%;
-  width: 30em;
-}
-</style>
-
 <template>
-  <el-dialog @close="cancel()" title="音乐标签编辑" :visible="show" custom-class="um-edit-dialog" center>
+  <el-dialog
+    @close="cancel()"
+    title="音乐标签编辑"
+    :visible="show"
+    custom-class="um-edit-dialog"
+    center
+    append-to-body
+    top="5vh"
+    :close-on-click-modal="true"
+    :close-on-press-escape="true"
+  >
     <el-form ref="form" status-icon :model="form" label-width="0">
       <section>
         <div class="music-cover">

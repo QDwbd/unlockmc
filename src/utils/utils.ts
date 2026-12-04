@@ -1,36 +1,15 @@
 import { DecryptResult } from '@/decrypt/entity';
 import { FileSystemDirectoryHandle } from '@/shims-fs';
 
-export enum FilenamePolicy {
-  ArtistAndTitle,
-  TitleOnly,
-  TitleAndArtist,
-  SameAsOriginal,
+/** 下载文件名：保留原文件名，只换后缀（原 xxx.qmc 解出来就是 xxx.mp3 / xxx.flac）。 */
+export function GetDownloadFilename(data: DecryptResult): string {
+  const ext = (data.ext || 'mp3').replace(/^\.+/, '');
+  const name = data.rawFilename || data.title || 'music';
+  return `${name}.${ext}`;
 }
 
-export const FilenamePolicies: { key: FilenamePolicy; text: string }[] = [
-  { key: FilenamePolicy.ArtistAndTitle, text: '歌手-歌曲名' },
-  { key: FilenamePolicy.TitleOnly, text: '歌曲名' },
-  { key: FilenamePolicy.TitleAndArtist, text: '歌曲名-歌手' },
-  { key: FilenamePolicy.SameAsOriginal, text: '同源文件名' },
-];
-
-export function GetDownloadFilename(data: DecryptResult, policy: FilenamePolicy): string {
-  switch (policy) {
-    case FilenamePolicy.TitleOnly:
-      return `${data.title}.${data.ext}`;
-    case FilenamePolicy.TitleAndArtist:
-      return `${data.title} - ${data.artist}.${data.ext}`;
-    case FilenamePolicy.SameAsOriginal:
-      return `${data.rawFilename}.${data.ext}`;
-    default:
-    case FilenamePolicy.ArtistAndTitle:
-      return `${data.artist} - ${data.title}.${data.ext}`;
-  }
-}
-
-export async function DirectlyWriteFile(data: DecryptResult, policy: FilenamePolicy, dir: FileSystemDirectoryHandle) {
-  let filename = GetDownloadFilename(data, policy);
+export async function DirectlyWriteFile(data: DecryptResult, dir: FileSystemDirectoryHandle) {
+  let filename = GetDownloadFilename(data);
   // prevent filename exist
   try {
     await dir.getFileHandle(filename);
@@ -42,10 +21,10 @@ export async function DirectlyWriteFile(data: DecryptResult, policy: FilenamePol
   await w.close();
 }
 
-export function DownloadBlobMusic(data: DecryptResult, policy: FilenamePolicy) {
+export function DownloadBlobMusic(data: DecryptResult) {
   const a = document.createElement('a');
   a.href = data.file;
-  a.download = GetDownloadFilename(data, policy);
+  a.download = GetDownloadFilename(data);
   document.body.append(a);
   a.click();
   a.remove();
