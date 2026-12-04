@@ -98,6 +98,8 @@ export async function Decrypt(file: FileInfo, config: DecryptConfig): Promise<De
     case 'kgma':
       rt_data = await KgmDecrypt(file.raw, raw.name, raw.ext);
       break;
+    case 'ofl_en': // JOOX：解密实现与 UUID 设定已移除，明确提示不支持
+      throw new DecryptError('unsupported-format', '不支持JOOX加密');
     case 'x2m':
     case 'x3m':
       rt_data = await XimalayaDecrypt(file.raw, raw.name, raw.ext);
