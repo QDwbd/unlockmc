@@ -16,26 +16,30 @@
           @ok="handleEdit"
         ></edit-dialog>
         <config-dialog :show="showConfigDialog" @done="handleConfigDone"></config-dialog>
-        <el-tooltip class="item" effect="dark" placement="top">
-          <div slot="content">
-            <span> 部分解密方案需要设定解密参数。 </span>
-          </div>
-          <el-button icon="el-icon-s-tools" plain @click="showConfigDialog = true">解密设定</el-button>
-        </el-tooltip>
-        <el-button icon="el-icon-download" plain @click="handleDownloadAll">下载全部</el-button>
-        <el-button icon="el-icon-delete" plain type="danger" @click="handleDeleteAll">清除全部</el-button>
+        <div class="main-actions">
+          <el-tooltip class="item" effect="dark" placement="top">
+            <div slot="content">
+              <span> 部分解密方案需要设定解密参数。 </span>
+            </div>
+            <el-button icon="el-icon-s-tools" plain @click="showConfigDialog = true">解密设定</el-button>
+          </el-tooltip>
+          <el-button icon="el-icon-download" plain @click="handleDownloadAll">下载全部</el-button>
+          <el-button icon="el-icon-delete" plain type="danger" @click="handleDeleteAll">清除全部</el-button>
+        </div>
         <p class="privacy-tip">解密在本地进行。</p>
 
-        <el-tooltip class="item" effect="dark" placement="top-start">
-          <div slot="content">
-            <span v-if="instant_save">工作模式: {{ dir ? '写入本地文件系统' : '调用浏览器下载' }}</span>
-            <span v-else>
-              当您使用此工具进行大量文件解锁的时候，建议开启此选项。<br />
-              开启后，解锁结果将不会存留于浏览器中，防止内存不足。
-            </span>
-          </div>
-          <el-checkbox v-model="instant_save" type="success" border class="ml-2">立即保存</el-checkbox>
-        </el-tooltip>
+        <div class="instant-save-row">
+          <el-tooltip class="item" effect="dark" placement="top-start">
+            <div slot="content">
+              <span v-if="instant_save">工作模式: {{ dir ? '写入本地文件系统' : '调用浏览器下载' }}</span>
+              <span v-else>
+                当您使用此工具进行大量文件解锁的时候，建议开启此选项。<br />
+                开启后，解锁结果将不会存留于浏览器中，防止内存不足。
+              </span>
+            </div>
+            <el-checkbox v-model="instant_save" type="success" border class="ml-2">立即保存</el-checkbox>
+          </el-tooltip>
+        </div>
       </el-row>
     </div>
 
@@ -279,6 +283,13 @@ export default {
 </script>
 
 <style scoped>
+.main-actions {
+  text-align: center;
+}
+.instant-save-row {
+  text-align: center;
+  margin-top: 12px;
+}
 .privacy-tip {
   font-size: 12px;
   color: rgba(245, 241, 234, 0.6);
