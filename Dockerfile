@@ -13,7 +13,7 @@ RUN npm run build
 # ---- Runtime stage: pinned nginx, non-root, SPA + security headers ----
 FROM nginx:1.27.4-alpine
 
-LABEL org.opencontainers.image.title="Unlock Music"
+LABEL org.opencontainers.image.title="AiMiの音乐解锁"
 LABEL org.opencontainers.image.description="Unlock encrypted music file in browser"
 LABEL org.opencontainers.image.authors="QDwbd"
 LABEL org.opencontainers.image.source="https://github.com/QDwbd/unlockmc"

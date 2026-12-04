@@ -22,7 +22,7 @@ describe('decrypt/joox', () => {
         album: 'unused',
         blob: blob,
         artist: 'unused',
-        imgUrl: 'https://example.unlock-music.dev/',
+        imgUrl: 'https://肏.top/',
       };
     });
 

@@ -1,8 +1,6 @@
-# Unlock Music（音乐解锁）
+# AiMiの音乐解锁
 
-Unlock Music 的 fork：在浏览器里解锁各音乐平台下载的加密音频文件，还原为可播放的 MP3 / FLAC 等格式。解密全程在本地浏览器中完成，文件不会上传到任何服务器。
-
-> 本仓库是 [Unlock Music](https://github.com/unlock-music/um-web) 上游项目的 fork，由 QDwbd 维护：<https://github.com/QDwbd/unlockmc>
+AiMiの音乐解锁：在浏览器里解锁各音乐平台下载的加密音频文件，还原为可播放的 MP3 / FLAC 等格式。解密全程在本地浏览器中完成，文件不会上传到任何服务器。
 
 ## 支持格式
 

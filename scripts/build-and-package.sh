@@ -6,7 +6,7 @@ set -x
 cd "$(git rev-parse --show-toplevel)"
 
 VERSION="$(jq -r ".version" <package.json)"
-DIST_NAME="um-web.$1.v${VERSION}"
+DIST_NAME="aimi-music.$1.v${VERSION}"
 
 # Rollback: if any step fails after `dist` has been renamed to $DIST_NAME,
 # move it back so the next build starts from a usable `dist`.

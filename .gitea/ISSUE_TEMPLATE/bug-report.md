@@ -12,7 +12,7 @@ labels:
 * 请按照此模板填写，否则可能立即被关闭。请将符合条件的 `[ ]` 更改为 `[x]`。
 
 - [ ] 我确认已经搜索过 issue，确认没有已报告的相同 issue
-- [ ] 我有证据表明这是程序导致的问题（如不确认，可以通过 Telegram 讨论组 (https://t.me/unlock_music_chat) 进行讨论）
+- [ ] 我有证据表明这是程序导致的问题（如不确认，可以通过 Telegram (https://t.me/AiMiPM_Bot) 进行讨论）
 
 ## Bug描述
 

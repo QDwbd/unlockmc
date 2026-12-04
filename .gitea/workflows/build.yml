@@ -39,6 +39,6 @@ jobs:
       - name: Publish artifact
         uses: christopherhx/gitea-upload-artifact@v4
         with:
-          name: um-web-all
-          path: "um-*.zip"
+          name: aimi-music-all
+          path: "aimi-music-*.zip"
           retention-days: 30

@@ -106,5 +106,5 @@ export default {
 </script>
 
 <style lang="scss">
-@import 'scss/unlock-music';
+@import 'scss/unlockmc';
 </style>
