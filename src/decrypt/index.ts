@@ -8,7 +8,6 @@ import { Decrypt as KgmDecrypt } from '@/decrypt/kgm';
 import { Decrypt as KwmDecrypt } from '@/decrypt/kwm';
 import { Decrypt as RawDecrypt } from '@/decrypt/raw';
 import { Decrypt as TmDecrypt } from '@/decrypt/tm';
-import { Decrypt as JooxDecrypt } from '@/decrypt/joox';
 import { Decrypt as XimalayaDecrypt } from './ximalaya';
 import { DecryptResult, FileInfo } from '@/decrypt/entity';
 import { SplitFilename } from '@/decrypt/utils';
@@ -98,9 +97,6 @@ export async function Decrypt(file: FileInfo, config: DecryptConfig): Promise<De
     case 'kgm':
     case 'kgma':
       rt_data = await KgmDecrypt(file.raw, raw.name, raw.ext);
-      break;
-    case 'ofl_en':
-      rt_data = await JooxDecrypt(file.raw, raw.name, raw.ext);
       break;
     case 'x2m':
     case 'x3m':

@@ -14,7 +14,6 @@ AiMiの音乐解锁：在浏览器里解锁各音乐平台下载的加密音频�
 | 酷我音乐 | `.kwm` | MP3 / FLAC |
 | 虾米音乐 | `.xm`，以及 `.wav`、`.mp3`、`.flac`、`.m4a`、`.ogg` | Wav / MP3 / FLAC / M4a / Ogg |
 | 咪咕音乐 | `.mg3d` | Wav |
-| JOOX | `.ofl_en` | 需在“解密设定”中填入设备 UUID，见 [获取 JOOX 设备 UUID](docs/joox-uuid.md) |
 | 喜马拉雅 | `.x2m`、`.x3m` | MP3 |
 
 ## 隐私声明

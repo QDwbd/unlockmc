@@ -15,14 +15,7 @@
           @cancel="showEditDialog = false"
           @ok="handleEdit"
         ></edit-dialog>
-        <config-dialog :show="showConfigDialog" @done="handleConfigDone"></config-dialog>
         <div class="main-actions">
-          <el-tooltip class="item" effect="dark" placement="top">
-            <div slot="content">
-              <span> 部分解密方案需要设定解密参数。 </span>
-            </div>
-            <el-button icon="el-icon-s-tools" plain @click="showConfigDialog = true">解密设定</el-button>
-          </el-tooltip>
           <el-button icon="el-icon-download" plain @click="handleDownloadAll">下载全部</el-button>
           <el-button icon="el-icon-delete" plain type="danger" @click="handleDeleteAll">清除全部</el-button>
         </div>
@@ -58,7 +51,6 @@
 <script>
 import FileSelector from '@/component/FileSelector';
 import PreviewTable from '@/component/PreviewTable';
-import ConfigDialog from '@/component/ConfigDialog';
 import EditDialog from '@/component/EditDialog';
 
 import { DownloadBlobMusic, RemoveBlobMusic, DirectlyWriteFile } from '@/utils/utils';
@@ -70,12 +62,10 @@ export default {
   components: {
     FileSelector,
     PreviewTable,
-    ConfigDialog,
     EditDialog,
   },
   data() {
     return {
-      showConfigDialog: false,
       showEditDialog: false,
       editing_data: { picture: '', title: '', artist: '', album: '', albumartist: '', genre: '' },
       tableData: [],
@@ -91,9 +81,6 @@ export default {
     },
   },
   methods: {
-    handleConfigDone() {
-      this.showConfigDialog = false;
-    },
     async showSuccess(data) {
       if (this.instant_save) {
         await this.saveFile(data);
@@ -129,9 +116,6 @@ export default {
         RemoveBlobMusic(value);
       });
       this.tableData = [];
-    },
-    handleDecryptionConfig() {
-      this.showConfigDialog = true;
     },
     // 在同一次点击手势内顺序触发全部下载：旧的 setInterval(…, 300) 会脱离用户手势，
     // 多个下载易被浏览器拦截；顺序同步触发仍可能被拦截，事后以通知提醒用户放行。
